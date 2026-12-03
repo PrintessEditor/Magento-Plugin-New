@@ -466,22 +466,26 @@ for customer, Approved, Ordered), with search. On a submission they can:
 
 ---
 
-## Customer form fields per store view (RM_CUST)
+## Customer and company prefill (Buckner, RM_CUST)
 
-A customer can have an identifier per store view that is filled into the hidden Printess form field **RM_CUST** of
-every new design they start in that store view (useful when one customer account logs into several stores of the
-same Magento installation).
+Buckner only (this branch). Requires Adobe Commerce B2B (`Magento_Company`) and the Buckner modules
+`Buckner_PurchaseOnBehalf` and `Buckner_OrderLimitations`.
 
-- **Set it:** Admin → Customers → All Customers → edit a customer → **Printess** tab. One RM_CUST input per store view
-  the customer can log into (all store views with global customer accounts, otherwise the store views of the
-  customer's website). Click **Save Printess fields** (saved separately from the customer form). Empty = no value.
-- **Where it is used:** new designs in the Panel editor (Personalise, Edit & Reorder of an expired design) and the
-  Slim UI. The value overrides a predefined product form field of the same name.
-- **Saved designs keep their value:** Continue Editing, cart Customize, Edit & Reorder of an existing design and the
-  supervisor's editor open the design as it was saved.
-- The value is set in the browser and not checked on the server.
-- Storage: table `printess_customer_form_field` (customer, store view, field name, value). Deleting a customer or store
-  view removes its values. Frontend endpoint: `GET /printess/customer/fields` (never cached).
+Every new design of a logged-in customer gets these form fields from `Model/CustomerFields/BucknerDataProvider.php`:
+
+- **Customer:** `firstname`, `lastname`, `vm_name`, `vm_surname`, `vm_xx_email`, and the customer attributes
+  `vm_profile`, `vm_desc`, `vm_mobile`, `vm_phone`, `vm_spare_attr1`, `vm_spare_attr2`.
+- **Selected company:** `rm_cust` and `RM_CUST` (both from the company's `rm_cust`), `rm_name`, `rd_lgl_address`,
+  `rd_lgl_suburb`, `rd_lgl_city`, `rd_lgl_state`, `rd_lgl_post_code`, `rm_xx_is_gov_fund`, `rm_spare_attr1` to `3`.
+- **Which company:** the company chosen in the purchase-on-behalf switcher, otherwise the customer's default company.
+  The customer must still belong to it and the company must be approved; otherwise the company fields are empty.
+- These values override Predefined Form Fields, variant/option values and "Prefill user data" values of the same
+  name, including empty values. Saved designs keep their values; an editor that is already open is not refreshed
+  after a company switch.
+- Frontend endpoint: `GET /printess/customer/fields` (never cached, nothing for guests).
+
+The earlier per-customer RM_CUST setting (customer edit tab "Printess", table `printess_customer_form_field`) was
+removed; `setup:upgrade` drops the table.
 
 ## Prefill user data
 
@@ -495,10 +499,10 @@ with `firstName`, `email`, `phone` fields).
   line 1, line 2), postcode, city, state/province, country (name in the store's language), country code, full address
   (multi-line: company, street lines, postcode + city, country) from the **default billing address**.
 - **Rules:** new designs only (saved designs keep what they had); a mapped value overrides Predefined Form Fields,
-  variant/option values and RM_CUST of the same name; an empty value (e.g. no phone, no billing address) leaves the
+  variant/option values of the same name (the Buckner customer/company fields above win over it); an empty value (e.g. no phone, no billing address) leaves the
   other value in place. Guests get nothing.
 - Fields that were mapped but no longer exist in the template are shown with a warning and can be removed.
-- Frontend endpoint: `GET /printess/customer/fields?product=<id>` (never cached; RM_CUST plus the mapped values).
+- Frontend endpoint: `GET /printess/customer/fields?product=<id>` (never cached; the mapped values plus the Buckner customer/company fields).
 
 ---
 
