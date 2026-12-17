@@ -40,6 +40,11 @@
                     <label>Editor Language</label>
                     <comment>Leave blank to show the editor in the language of this store view (General › Locale Options). Enter "auto" to follow the customer's browser language, or a Printess translation key such as "fr" to force one language.</comment>
                 </field>
+                <field id="debug_mode" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Debug Mode</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Writes [Printess] lines to the browser console on the storefront: the form field values and merge templates sent to the editor, form field changes and which variant is switched to (Panel editor, Slim UI and cart editor). Nothing else changes. Turn it off on live shops, and flush the page cache after changing it.</comment>
+                </field>
             </group>
             <group id="production" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Production</label>

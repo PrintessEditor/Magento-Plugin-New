@@ -56,6 +56,27 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
     }
 
     /**
+     * Debug Mode (Stores › Configuration › Printess › Editor Appearance): the shop sets window.printessDebug and
+     * every [Printess] line below goes to the browser console. Off: nothing is logged.
+     */
+    function isDebug() {
+        return window.printessDebug === true;
+    }
+
+    function debugLog() {
+        if (!isDebug() || !window.console) { return; }
+        var args = Array.prototype.slice.call(arguments);
+        (console.log || function () {}).apply(console, ['[Printess]'].concat(args));
+    }
+
+    /** Form fields as a plain name → value object, which reads better in the console than [{name, value}]. */
+    function formFieldsForLog(formFields) {
+        var out = {};
+        (formFields || []).forEach(function (ff) { if (ff && ff.name) { out[ff.name] = ff.value; } });
+        return out;
+    }
+
+    /**
      * Language of the editor UI (Printess translationKey). The server sends the store view's setting; without it the
      * page language is used, which Magento sets from the store locale (<html lang="de">). An empty string means
      * "follow the browser language" and is not passed to Printess.
@@ -280,6 +301,8 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
         if (!variantSync) return;
         var attrId = variantSync.attributeId;
         var optionId = resolveOptionId(variantSync, value);
+        debugLog('Switching variant: "' + (variantSync.label || attrId) + '" = "' + value + '"',
+            optionId ? '(option id ' + optionId + ')' : '(no matching option, falling back to the first one)');
 
         // Swatch renderer
         var attrEl = document.querySelector('.swatch-attribute[data-attribute-id="' + attrId + '"]');
@@ -382,6 +405,8 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
     function setCustomOptionInMagento(customOption, value, tag) {
         var sel = document.getElementById('select_' + customOption.optionId);
         var selectedId = getCustomOptionValueId(customOption, value, tag);
+        debugLog('Selecting custom option: "' + (customOption.title || customOption.optionId) + '" = "' + value + '"',
+            selectedId !== null ? '(value id ' + selectedId + ')' : '(no matching value)');
         if (!sel) return selectedId;
         if (selectedId !== null) {
             sel.value = selectedId;
@@ -848,6 +873,10 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
 
                     if (opts.templateName && (opts.templateName !== _panelLoadedTemplate ||
                         (opts.magicPhotobookTheme || '') !== _panelLoadedPhotobookTheme)) {
+                        debugLog((opts.debugContext || 'Panel editor') + ': loading template "' + opts.templateName + '" into the open editor', {
+                            formFields: formFieldsForLog(formFields),
+                            mergeTemplates: getMergeTemplates(opts)
+                        });
                         if (api && typeof api.loadTemplateAndFormFields === 'function') {
                             await api.loadTemplateAndFormFields(
                                 opts.templateName, getMergeTemplates(opts), formFields,
@@ -991,6 +1020,8 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
             refreshEditorPrice(panelRef, activeOpts.basePrice || 0, activeOpts.pagePricing || [], activeOpts.currencyCode, activeOpts.locale);
         });
         loadCfg.formFieldChangedCallback = function (name, value, tag, label) {
+            debugLog(((_activePanelOpts || opts).debugContext || 'Panel editor') + ': form field changed: "' + name + '" = "' + value + '"',
+                { tag: tag, label: label });
             _currentFormFields[name] = value;
             fieldHandlers.forEach(function (h) { h(name, value, tag, label); });
         };
@@ -1079,6 +1110,13 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
             function () { return panelRef; },
             customOptions
         );
+        debugLog((opts.debugContext || 'Panel editor') + ': loading template "' + opts.templateName + '"', {
+            formFields: formFieldsForLog(loadCfg.formFields),
+            mergeTemplates: getMergeTemplates(opts),
+            theme: loadCfg.theme || '',
+            printSettings: loadCfg.printSettings || '',
+            translationKey: loadCfg.translationKey || '(browser language)'
+        });
         panelRef = await loaderModule.load(loadCfg);
         _panelEditorRef = panelRef;
         _panelLoadedTemplate = opts.templateName || '';
@@ -1343,8 +1381,9 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
                 if (cfg.printSettings) slimCfg.printSettings = cfg.printSettings;
                 if (cfg.mergeTemplates && cfg.mergeTemplates.length) slimCfg.attach = { mergeTemplates: cfg.mergeTemplates };
 
-                if (variantOptions.length || customOptions.length) {
+                if (variantOptions.length || customOptions.length || isDebug()) {
                     slimCfg.formFieldChangedCallback = function (fieldName, value, tag, fieldLabel) {
+                        debugLog('Slim UI: form field changed: "' + fieldName + '" = "' + value + '"', { tag: tag, label: fieldLabel });
                         var attr = findMatchingVariantAttr(variantOptions, fieldName, fieldLabel);
                         if (attr) { setVariantInMagento(attr, value); return; }
                         var opt = findMatchingCustomOption(customOptions, fieldName, fieldLabel);
@@ -1364,6 +1403,13 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
                     customOptions
                 );
 
+                debugLog('Slim UI: loading template "' + slimCfg.templateName + '"', {
+                    formFields: formFieldsForLog(slimCfg.formFields),
+                    mergeTemplates: (slimCfg.attach && slimCfg.attach.mergeTemplates) || [],
+                    theme: slimCfg.theme || '',
+                    printSettings: slimCfg.printSettings || '',
+                    translationKey: slimCfg.translationKey || '(browser language)'
+                });
                 slimModule.createSlimUi(slimCfg).then(async function (api) {
                     _slimApi = api;
                     var resolvedMinPages = await resolveMinPagesFromApi(api, cfg.templateName, cfg.shopToken);
@@ -1472,6 +1518,7 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
                 hideCartLoader();
 
                 openPanelEditor({
+                    debugContext: 'Panel editor (switched from Slim UI)',
                     shopToken: cfg.shopToken || _currentShopToken,
                     panelLoaderUrl: cfg.panelLoaderUrl,
                     translationKey: cfg.translationKey,
@@ -1515,6 +1562,7 @@ define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
          */
         openFromCart: function (cfg) {
             openPanelEditor({
+                debugContext:        'Cart editor',
                 shopToken:           cfg.shopToken,
                 panelLoaderUrl:      cfg.panelLoaderUrl,
                 translationKey:      cfg.translationKey,

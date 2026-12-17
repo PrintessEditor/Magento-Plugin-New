@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Debug Mode: sets window.printessDebug so printess-integration.js writes [Printess] lines to the console.
+             Renders nothing when Debug Mode is off. -->
+        <referenceBlock name="head.additional">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="printess.debug.mode"
+                   template="Printess_PrintessEditor::debug-mode.phtml">
+                <arguments>
+                    <argument name="debug_mode" xsi:type="object">Printess\PrintessEditor\ViewModel\DebugMode</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

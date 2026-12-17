@@ -1,0 +1,15 @@
+<?php
+/**
+ * Printess Debug Mode flag for the storefront scripts.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+
+/** @var \Printess\PrintessEditor\ViewModel\DebugMode $debugMode */
+$debugMode = $block->getData('debug_mode');
+if (!$debugMode || !$debugMode->isEnabled()) {
+    return;
+}
+?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], 'window.printessDebug = true;', false) ?>

@@ -20,6 +20,7 @@ class Config extends AbstractHelper
     public const XML_PATH_EDITOR_THEME   = 'printess_designer/editor/theme';
     public const XML_PATH_EDITOR_VERSION = 'printess_designer/editor/editor_version';
     public const XML_PATH_EDITOR_TRANSLATION_KEY = 'printess_designer/editor/translation_key';
+    public const XML_PATH_DEBUG_MODE = 'printess_designer/editor/debug_mode';
     public const XML_PATH_PRINT_SETTINGS = 'printess_designer/production/print_settings';
 
     public const XML_PATH_API_URL                     = 'printess_designer/api_token/api_url';
@@ -107,6 +108,14 @@ class Config extends AbstractHelper
      * store view's locale (General › Locale Options, e.g. "de" for de_DE). "auto": an empty string, so the editor
      * follows the customer's browser language. Anything else is passed as-is (a Printess translation key).
      */
+    /**
+     * Debug Mode (one shop-wide switch, default scope): the storefront writes [Printess] lines to the browser console.
+     */
+    public function isDebugMode(): bool
+    {
+        return $this->scopeConfig->isSetFlag(self::XML_PATH_DEBUG_MODE);
+    }
+
     public function getEditorTranslationKey(?int $storeId = null): string
     {
         $configured = trim($this->getStoreValue(self::XML_PATH_EDITOR_TRANSLATION_KEY, $storeId));

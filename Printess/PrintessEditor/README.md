@@ -121,6 +121,7 @@ No database changes; run `setup:di:compile` (production mode only) and `cache:fl
 | API & Token | Shop Token | Your Printess shop token |
 | Editor | Default Theme | Editor UI theme name |
 | Editor | Editor Version | Which build of the Printess editor to load (e.g. "nightly" for the current staging build). The "/v/" prefix is added automatically if omitted. Blank = current release version. Store-level. |
+| Editor | Debug Mode | One shop-wide switch (default scope only). When on, the storefront writes `[Printess]` lines to the browser console: the form field values and merge templates sent to the editor, form field changes, and which variant or custom option value is switched to. Covers the Panel editor, the Slim UI and the cart editor. Nothing else changes. Flush the page cache after switching it. |
 | Editor | Editor Language | Language of the Printess editor UI. Blank = the store view's locale language (e.g. `de` for de_DE). `auto` = the customer's browser language. Any other value is passed to Printess as the translation key. Store-view level. See [Translations](#translations). |
 | Editor | Print Settings | Default print settings name |
 | API Settings | Service Token | Server-side token for production and dropshipping. Must be owner-level for dropshipping. |
