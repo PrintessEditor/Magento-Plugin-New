@@ -101,6 +101,7 @@ define([
                         openFromProduct({
                             shopToken: editorConfig.shopToken,
                             panelLoaderUrl: editorConfig.panelLoaderUrl,
+                            translationKey: editorConfig.translationKey,
                             templateName: editorConfig.templateName,
                             // PR #8: reopening a saved design restores its own form fields and skips merge
                             // templates. A new design (f22) must not, or its preset would be dropped.

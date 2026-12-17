@@ -7,6 +7,7 @@ define([
         PrintessEditor.openFromProduct({
             shopToken: config.shopToken,
             panelLoaderUrl: config.panelLoaderUrl,
+            translationKey: config.translationKey,
             templateName: config.templateName,
             restoreSavedDesign: true,
             formId: 'product_addtocart_form',

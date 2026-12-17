@@ -83,7 +83,7 @@ class RenderResultHandler
 
         $this->stageUpdater->update(
             (int) $job->getData('order_id'),
-            sprintf('Printess: item %s rendered and sent to the dropshipper', $this->sku($job))
+            (string) __('Printess: item %1 rendered and sent to the dropshipper', $this->sku($job))
         );
     }
 
@@ -91,7 +91,7 @@ class RenderResultHandler
     {
         $files = ProductionResultFiles::fromResult($payload['result'] ?? null);
         if ($files === []) {
-            $this->fail($job, 'no_output', 'Printess job succeeded but the result contained no output files (PDF, images or ZIP)');
+            $this->fail($job, 'no_output', (string) __('Printess job succeeded but the result contained no output files (PDF, images or ZIP)'));
             return;
         }
 
@@ -130,8 +130,8 @@ class RenderResultHandler
             $orderId,
             $job,
             count($paths) === 1
-                ? 'Printess output ready: var/' . $paths[0]
-                : 'Printess output ready (' . count($paths) . ' files): var/' . implode(', var/', $paths)
+                ? (string) __('Printess output ready: %1', 'var/' . $paths[0])
+                : (string) __('Printess output ready (%1 files): %2', count($paths), 'var/' . implode(', var/', $paths))
         );
 
         $this->logger->info('Printess: production output saved', [
@@ -153,7 +153,7 @@ class RenderResultHandler
 
         $this->stageUpdater->update(
             (int) $job->getData('order_id'),
-            sprintf('Printess: production of item %s failed: %s', $this->sku($job), $message)
+            (string) __('Printess: production of item %1 failed: %2', $this->sku($job), $message)
         );
     }
 
@@ -175,9 +175,9 @@ class RenderResultHandler
             return trim($details);
         }
         if ($details !== null && $details !== [] && $details !== '') {
-            return $this->encode($details) ?? 'Printess reported a production failure.';
+            return $this->encode($details) ?? (string) __('Printess reported a production failure.');
         }
-        return 'Printess reported a production failure.';
+        return (string) __('Printess reported a production failure.');
     }
 
     /**
@@ -235,7 +235,7 @@ class RenderResultHandler
      */
     private function addOrderComment(int $orderId, PdfJob $job, string $comment): void
     {
-        $this->stageUpdater->addComment($orderId, 'Printess [item ' . $this->sku($job) . ']: ' . $comment);
+        $this->stageUpdater->addComment($orderId, (string) __('Printess [item %1]: %2', $this->sku($job), $comment));
     }
 
     private function sku(PdfJob $job): string

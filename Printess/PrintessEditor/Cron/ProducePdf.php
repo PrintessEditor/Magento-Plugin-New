@@ -99,7 +99,7 @@ class ProducePdf
         /** @var PdfJob $job */
         foreach ($collection as $job) {
             try {
-                $message = 'Dropship submission was interrupted; it may or may not have reached Printess.';
+                $message = (string) __('Dropship submission was interrupted; it may or may not have reached Printess.');
                 $job->setData('status', PdfJob::STATUS_FAILED);
                 $job->setData('error_code', 'outcome_unknown');
                 $job->setData('error_message', $message);
@@ -110,8 +110,8 @@ class ProducePdf
 
                 $this->stageUpdater->update(
                     (int) $job->getData('order_id'),
-                    sprintf(
-                        'Printess: the dropship submission of item #%d was interrupted and its outcome is unknown. '
+                    (string) __(
+                        'Printess: the dropship submission of item #%1 was interrupted and its outcome is unknown. '
                         . 'Check the Printess order list before restarting it, otherwise the item may be produced and shipped twice.',
                         (int) $job->getData('order_item_id')
                     )
@@ -174,7 +174,7 @@ class ProducePdf
     {
         $printessJobId = (string) $job->getData('printess_job_id');
         if ($printessJobId === '') {
-            $this->failPolledJob($job, 'no_job_id', 'Producing job has no Printess job id.');
+            $this->failPolledJob($job, 'no_job_id', (string) __('Producing job has no Printess job id.'));
             return;
         }
 
@@ -219,7 +219,7 @@ class ProducePdf
 
         $this->stageUpdater->update(
             (int) $job->getData('order_id'),
-            sprintf('Printess: production of item #%d failed (%s): %s', (int) $job->getData('order_item_id'), $code, $message)
+            (string) __('Printess: production of item #%1 failed (%2): %3', (int) $job->getData('order_item_id'), $code, $message)
         );
     }
 

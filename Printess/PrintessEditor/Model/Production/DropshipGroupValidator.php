@@ -36,7 +36,7 @@ class DropshipGroupValidator
                 'job_id'        => 0,
                 'order_item_id' => 0,
                 'code'          => self::CODE_NO_ADDRESS,
-                'message'       => 'The order has neither a shipping nor a billing address to dropship to',
+                'message'       => (string) __('The order has neither a shipping nor a billing address to dropship to'),
             ];
         }
 
@@ -45,16 +45,16 @@ class DropshipGroupValidator
             $itemId = (int) ($job['order_item_id'] ?? 0);
 
             if (!isset($existing[$itemId])) {
-                $problems[] = $this->problem($jobId, $itemId, self::CODE_ITEM_MISSING, 'the order item no longer exists', $labels[$jobId] ?? '');
+                $problems[] = $this->problem($jobId, $itemId, self::CODE_ITEM_MISSING, (string) __('the order item no longer exists'), $labels[$jobId] ?? '');
                 continue;
             }
             $token = $job['save_token'] ?? null;
             if (!is_scalar($token) || trim((string) $token) === '') {
-                $problems[] = $this->problem($jobId, $itemId, self::CODE_NO_SAVE_TOKEN, 'no save token (design) is stored', $labels[$jobId] ?? '');
+                $problems[] = $this->problem($jobId, $itemId, self::CODE_NO_SAVE_TOKEN, (string) __('no save token (design) is stored'), $labels[$jobId] ?? '');
             }
             $definition = $job['product_definition_id'] ?? null;
             if ($definition === null || $definition === '' || !is_numeric($definition) || (int) $definition < 0) {
-                $problems[] = $this->problem($jobId, $itemId, self::CODE_NO_DEFINITION, 'no dropship product definition is set', $labels[$jobId] ?? '');
+                $problems[] = $this->problem($jobId, $itemId, self::CODE_NO_DEFINITION, (string) __('no dropship product definition is set'), $labels[$jobId] ?? '');
             }
         }
 
@@ -74,15 +74,15 @@ class DropshipGroupValidator
         foreach ($problems as $problem) {
             $label = is_string($problem['label'] ?? null) && $problem['label'] !== '' ? $problem['label'] : null;
             $parts[] = $label !== null
-                ? sprintf('item %s: %s', $label, $problem['message'])
+                ? (string) __('item %1: %2', $label, $problem['message'])
                 : ($problem['order_item_id'] > 0
-                    ? sprintf('item #%d: %s', $problem['order_item_id'], $problem['message'])
+                    ? (string) __('item #%1: %2', $problem['order_item_id'], $problem['message'])
                     : $problem['message']);
         }
 
         return [
             'code'    => count($codes) === 1 ? $codes[0] : self::CODE_GROUP_INVALID,
-            'message' => 'The dropship group was not sent (nothing reached Printess). ' . implode('; ', $parts) . '.',
+            'message' => (string) __('The dropship group was not sent (nothing reached Printess). %1.', implode('; ', $parts)),
         ];
     }
 
@@ -106,7 +106,7 @@ class DropshipGroupValidator
                     $jobId,
                     (int) ($job['order_item_id'] ?? 0),
                     self::CODE_DESIGN_GONE,
-                    'the design (save token) does not exist at Printess anymore or has expired',
+                    (string) __('the design (save token) does not exist at Printess anymore or has expired'),
                     is_scalar($job['label'] ?? null) ? trim((string) $job['label']) : ''
                 );
             }

@@ -19,6 +19,7 @@ class Config extends AbstractHelper
     public const XML_PATH_SERVICE_TOKEN  = 'printess_designer/api_token/service_token';
     public const XML_PATH_EDITOR_THEME   = 'printess_designer/editor/theme';
     public const XML_PATH_EDITOR_VERSION = 'printess_designer/editor/editor_version';
+    public const XML_PATH_EDITOR_TRANSLATION_KEY = 'printess_designer/editor/translation_key';
     public const XML_PATH_PRINT_SETTINGS = 'printess_designer/production/print_settings';
 
     public const XML_PATH_API_URL                     = 'printess_designer/api_token/api_url';
@@ -99,6 +100,25 @@ class Config extends AbstractHelper
     public function getEditorVersion(?int $storeId = null): string
     {
         return trim($this->getStoreValue(self::XML_PATH_EDITOR_VERSION, $storeId));
+    }
+
+    /**
+     * Language of the Printess editor UI, passed to the editor as translationKey. Empty setting: the language of the
+     * store view's locale (General › Locale Options, e.g. "de" for de_DE). "auto": an empty string, so the editor
+     * follows the customer's browser language. Anything else is passed as-is (a Printess translation key).
+     */
+    public function getEditorTranslationKey(?int $storeId = null): string
+    {
+        $configured = trim($this->getStoreValue(self::XML_PATH_EDITOR_TRANSLATION_KEY, $storeId));
+        if (strtolower($configured) === 'auto') {
+            return '';
+        }
+        if ($configured !== '') {
+            return $configured;
+        }
+        $locale = $this->getStoreValue(\Magento\Directory\Helper\Data::XML_PATH_DEFAULT_LOCALE, $storeId);
+
+        return strtolower((string) strtok($locale !== '' ? $locale : 'en_US', '_'));
     }
 
     /**

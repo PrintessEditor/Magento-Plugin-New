@@ -244,6 +244,7 @@ class EditButton extends Generic
             'saveToken'          => $this->getSaveToken(),
             'shopToken'          => $this->printessConfig->getShopToken(),
             'panelLoaderUrl'     => $this->printessConfig->getPanelLoaderUrl(),
+            'translationKey'     => $this->printessConfig->getEditorTranslationKey(),
             'basePrice'          => $basePrice,
             'customOptions'      => $customOptions,
             'pagePricing'        => $pagePricing,

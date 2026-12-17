@@ -89,7 +89,7 @@ class JobSubmitter
         if ($orderId <= 0) {
             // Rows written by early module versions can lack the order id; the repository then throws an
             // InputException ("An ID is needed"), which must not be retried forever. No order to comment on.
-            $this->markFailed($job, 'order_missing', 'The job has no Magento order id (legacy row).', false);
+            $this->markFailed($job, 'order_missing', (string) __('The job has no Magento order id (legacy row).'), false);
             return;
         }
 
@@ -97,13 +97,13 @@ class JobSubmitter
             /** @var Order $order */
             $order = $this->orderRepository->get($orderId);
         } catch (NoSuchEntityException) {
-            $this->markFailed($job, 'order_missing', 'The Magento order no longer exists.', false);
+            $this->markFailed($job, 'order_missing', (string) __('The Magento order no longer exists.'), false);
             return;
         }
 
         $item = $order->getItemById((int) $job->getData('order_item_id'));
         if (!$item instanceof OrderItem) {
-            $this->markFailed($job, 'item_missing', 'The order item no longer exists.', true);
+            $this->markFailed($job, 'item_missing', (string) __('The order item no longer exists.'), true);
             return;
         }
 
@@ -348,7 +348,7 @@ class JobSubmitter
             /** @var Order $order */
             $order = $this->orderRepository->get($orderId);
         } catch (NoSuchEntityException) {
-            $this->failGroup($jobs, 'order_missing', 'The Magento order no longer exists.', false);
+            $this->failGroup($jobs, 'order_missing', (string) __('The Magento order no longer exists.'), false);
             return;
         }
 
@@ -414,8 +414,10 @@ class JobSubmitter
                 $this->failGroup(
                     $jobs,
                     $this->errorCode($e),
-                    'Printess could not save the dropship address (/dropshipData/save), so nothing was sent: '
-                    . ($e->getPrintessMessage() ?? $e->getMessage()),
+                    (string) __(
+                        'Printess could not save the dropship address (/dropshipData/save), so nothing was sent: %1',
+                        $e->getPrintessMessage() ?? $e->getMessage()
+                    ),
                     true
                 );
             } else {
@@ -428,7 +430,7 @@ class JobSubmitter
             $this->failGroup(
                 $jobs,
                 'no_dropship_data_id',
-                sprintf('Printess returned no valid dropship address id (%d), so nothing was sent.', $dropshipDataId),
+                (string) __('Printess returned no valid dropship address id (%1), so nothing was sent.', $dropshipDataId),
                 true
             );
             return;
@@ -470,7 +472,7 @@ class JobSubmitter
             }
         } catch (\Throwable $e) {
             // No produce call was made: the group can be restarted safely.
-            $this->failGroup($jobs, 'save_failed', 'The dropship group could not be prepared, nothing was sent: ' . $e->getMessage(), true);
+            $this->failGroup($jobs, 'save_failed', (string) __('The dropship group could not be prepared, nothing was sent: %1', $e->getMessage()), true);
             return;
         }
 
@@ -495,15 +497,15 @@ class JobSubmitter
 
         $total = count($jobs);
         $this->stageUpdater->update($orderId, $sent === $total
-            ? sprintf(
-                'Printess: %d dropship item(s) sent to production as dropship order %s%s.',
+            ? (string) __(
+                'Printess: %1 dropship item(s) sent to production as dropship order %2%3.',
                 $total,
                 $shopOrderId,
-                $sendNumber > 1 ? sprintf(' (send %d)', $sendNumber) : ''
+                $sendNumber > 1 ? ' (' . (string) __('send %1', $sendNumber) . ')' : ''
             )
-            : sprintf(
-                'Printess: only %d of %d dropship item(s) of dropship order %s were accepted by Printess. Printess '
-                . 'waits for all %d items before the order goes to the dropshipper: check the failed items and '
+            : (string) __(
+                'Printess: only %1 of %2 dropship item(s) of dropship order %3 were accepted by Printess. Printess '
+                . 'waits for all %4 items before the order goes to the dropshipper: check the failed items and '
                 . 'restart the dropship group.',
                 $sent,
                 $total,
@@ -560,11 +562,11 @@ class JobSubmitter
             $this->markFailed(
                 $job,
                 'outcome_unknown',
-                'Dropship submission outcome unknown: ' . $e->getMessage(),
+                (string) __('Dropship submission outcome unknown: %1', $e->getMessage()),
                 true,
-                sprintf(
-                    'Printess: the dropship submission of item %s could not be confirmed (%s). It may or may not '
-                    . 'have reached Printess. Check the Printess order list (dropship order %s) before restarting, '
+                (string) __(
+                    'Printess: the dropship submission of item %1 could not be confirmed (%2). It may or may not '
+                    . 'have reached Printess. Check the Printess order list (dropship order %3) before restarting, '
                     . 'otherwise the item may be produced and shipped twice.',
                     $this->sku($order, $job),
                     $e->getMessage(),
@@ -668,8 +670,8 @@ class JobSubmitter
 
         if ($notify && $orderId > 0) {
             try {
-                $this->stageUpdater->update($orderId, sprintf(
-                    'Printess: the dropship group (item(s) %s) failed (%s): %s',
+                $this->stageUpdater->update($orderId, (string) __(
+                    'Printess: the dropship group (item(s) %1) failed (%2): %3',
                     implode(', ', $items),
                     $code,
                     $message
@@ -725,7 +727,7 @@ class JobSubmitter
                 $this->failGroup(
                     $pending,
                     $code,
-                    sprintf('Sending the dropship group failed %d times: %s', $failCount, $e->getMessage()),
+                    (string) __('Sending the dropship group failed %1 times: %2', $failCount, $e->getMessage()),
                     true
                 );
                 return;
@@ -781,7 +783,7 @@ class JobSubmitter
     {
         $code = $e->getPrintessCode();
         $message = $code === self::SAVE_TOKEN_EXPIRED_CODE
-            ? "The customer's design (save token) has expired"
+            ? (string) __("The customer's design (save token) has expired")
             : ($e->getPrintessMessage() ?? $e->getMessage());
 
         $this->markFailed($job, $this->errorCode($e), $message, true);
@@ -813,7 +815,7 @@ class JobSubmitter
                     $code,
                     $e->getMessage(),
                     true,
-                    sprintf('Printess: production of item %s failed after %d attempts: %s',
+                    (string) __('Printess: production of item %1 failed after %2 attempts: %3',
                         $this->itemLabel($job), $failCount, $e->getMessage())
                 );
                 return;
@@ -857,7 +859,7 @@ class JobSubmitter
         if ($notify) {
             $this->stageUpdater->update(
                 (int) $job->getData('order_id'),
-                $comment ?? sprintf('Printess: production of item %s failed (%s): %s',
+                $comment ?? (string) __('Printess: production of item %1 failed (%2): %3',
                     $this->itemLabel($job), $code, $message)
             );
         }

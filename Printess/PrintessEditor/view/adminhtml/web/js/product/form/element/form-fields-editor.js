@@ -1,7 +1,8 @@
 define([
     'Magento_Ui/js/form/element/abstract',
-    'ko'
-], function (Abstract, ko) {
+    'ko',
+    'mage/translate'
+], function (Abstract, ko, $t) {
     'use strict';
 
     function proxyPost(url, payload) {
@@ -18,7 +19,7 @@ define([
             return r.text().then(function (text) {
                 var parsed;
                 try { parsed = JSON.parse(text); } catch (e) {
-                    return {ok: false, data: null, error: 'Non-JSON response (HTTP ' + status + ')'};
+                    return {ok: false, data: null, error: $t('Non-JSON response (HTTP %1)').replace('%1', status)};
                 }
                 if (parsed && parsed.error === true && typeof parsed.message === 'string') {
                     return {ok: false, data: null, error: parsed.message};
@@ -29,7 +30,7 @@ define([
                 return {ok: true, data: parsed, error: null};
             });
         }, function (err) {
-            return {ok: false, data: null, error: 'Network error: ' + err.message};
+            return {ok: false, data: null, error: $t('Network error: %1').replace('%1', err.message)};
         });
     }
 
@@ -138,7 +139,7 @@ define([
                     self.baseTemplateError(typeof res.data.baseTemplateError === 'string' ? res.data.baseTemplateError : '');
                 } else {
                     self.fieldsError(
-                        (typeof res.error === 'string' ? res.error : null) || 'Could not load form fields.'
+                        (typeof res.error === 'string' ? res.error : null) || $t('Could not load form fields.')
                     );
                 }
                 self.fieldsLoadComplete(true);
@@ -199,11 +200,11 @@ define([
                 for (var i = 0; i < fields.length; i++) {
                     if (fields[i].name === n) {
                         return fields[i].priceRelevant
-                            ? {type: 'priceRelevant', text: 'This field is price-relevant in the Printess template. Ensure custom pricing is configured.'}
+                            ? {type: 'priceRelevant', text: $t('This field is price-relevant in the Printess template. Ensure custom pricing is configured.')}
                             : null;
                     }
                 }
-                return {type: 'missing', text: 'Field “' + n + '” was not found in the current template — it may have been renamed or removed.'};
+                return {type: 'missing', text: $t('Field "%1" was not found in the current template. It may have been renamed or removed.').replace('%1', n)};
             });
 
             entries.subscribe(function (newEntries) {
@@ -224,15 +225,16 @@ define([
 
             var productId = parseInt((window.location.pathname.match(/\/id\/(\d+)/) || [])[1] || '0', 10);
             if (!productId) {
-                alert('Please save the product first before generating Customisable Options.');
+                alert($t('Please save the product first before generating Customisable Options.'));
                 return;
             }
 
             var title = row.fieldDisplay() || row.fieldName();
             if (!confirm(
-                'This will create a "Drop-down" Customisable Option titled "' + title + '" ' +
-                'with ' + entries.length + ' value(s).\n\n' +
-                'The page will reload after creation. Any unsaved changes will be lost.\n\nContinue?'
+                $t('This will create a "Drop-down" Customisable Option titled "%1" with %2 value(s).')
+                    .replace('%1', title).replace('%2', entries.length) + '\n\n' +
+                $t('The page will reload after creation. Any unsaved changes will be lost.') + '\n\n' +
+                $t('Continue?')
             )) { return; }
 
             row.generating(true);
@@ -245,7 +247,7 @@ define([
                 if (res.ok && res.data && res.data.success) {
                     window.location.reload();
                 } else {
-                    alert('Could not generate Customisable Options: ' + (res.error || 'Unknown error'));
+                    alert($t('Could not generate Customisable Options: %1').replace('%1', res.error || $t('Unknown error')));
                 }
             });
         },

@@ -7,7 +7,7 @@
                     <resource id="Magento_Sales::sales_operation">
                         <resource id="Magento_Sales::sales_order">
                             <resource id="Magento_Sales::actions">
-                                <resource id="Printess_PrintessEditor::production" title="Printess production actions"/>
+                                <resource id="Printess_PrintessEditor::production" translate="title" title="Printess production actions"/>
                             </resource>
                         </resource>
                     </resource>
@@ -15,7 +15,7 @@
                 <resource id="Magento_Backend::stores">
                     <resource id="Magento_Backend::stores_settings">
                         <resource id="Magento_Config::config">
-                            <resource id="Printess_PrintessEditor::config" title="Printess Editor Configuration"/>
+                            <resource id="Printess_PrintessEditor::config" translate="title" title="Printess Editor Configuration"/>
                         </resource>
                     </resource>
                 </resource>

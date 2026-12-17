@@ -62,12 +62,18 @@ class DesignAvailabilityCheck
         }
         $gone = array_values(array_unique($gone));
 
-        return sprintf(
-            'Nothing was %s: the design of item %s no longer exists at Printess. Ordered designs are kept only for '
-            . 'the save-token lifetime of your Printess account (30 days by default), so it cannot be produced again. '
-            . 'The customer has to design the item anew.',
-            $action,
-            implode(', ', $gone)
+        $items = implode(', ', $gone);
+        $first = match ($action) {
+            'copied'      => __('Nothing was copied: the design of item %1 no longer exists at Printess.', $items),
+            'retried'     => __('Nothing was retried: the design of item %1 no longer exists at Printess.', $items),
+            'resubmitted' => __('Nothing was resubmitted: the design of item %1 no longer exists at Printess.', $items),
+            'restarted'   => __('Nothing was restarted: the design of item %1 no longer exists at Printess.', $items),
+            default       => __('Nothing was done: the design of item %1 no longer exists at Printess.', $items),
+        };
+
+        return (string) $first . ' ' . (string) __(
+            'Ordered designs are kept only for the save-token lifetime of your Printess account (30 days by default), '
+            . 'so it cannot be produced again. The customer has to design the item anew.'
         );
     }
 

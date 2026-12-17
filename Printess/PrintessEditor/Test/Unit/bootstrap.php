@@ -17,3 +17,24 @@ spl_autoload_register(static function (string $class): void {
         require $file;
     }
 });
+
+/**
+ * Pure classes write their messages through Magento's __() so they can be translated. Without Magento, render them
+ * the way Magento's placeholder renderer does when no translation is loaded: %1, %2, … (or %name) are replaced by the
+ * arguments and the English text is returned.
+ */
+if (!function_exists('__')) {
+    function __(...$argc): string
+    {
+        $text = (string) array_shift($argc);
+        if (isset($argc[0]) && is_array($argc[0])) {
+            $argc = $argc[0];
+        }
+        $pairs = [];
+        foreach ($argc as $key => $value) {
+            $pairs['%' . (is_int($key) ? $key + 1 : $key)] = (string) $value;
+        }
+        krsort($pairs, SORT_NATURAL); // %10 before %1
+        return strtr($text, $pairs);
+    }
+}

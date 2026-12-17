@@ -68,13 +68,13 @@ class DropshipOrderStateMapper
 
             case self::STATE_CANCELLED:
                 $result['action'] = self::ACTION_FAILED;
-                $result['error']  = 'Cancelled by the dropshipper';
+                $result['error']  = (string) __('Cancelled by the dropshipper');
                 break;
 
             case self::STATE_ERROR:
                 $message          = $this->str($dropshipOrder['errorMessage'] ?? null);
                 $result['action'] = self::ACTION_FAILED;
-                $result['error']  = $message !== '' ? $message : 'The dropshipper reported an error';
+                $result['error']  = $message !== '' ? $message : (string) __('The dropshipper reported an error');
                 break;
         }
 

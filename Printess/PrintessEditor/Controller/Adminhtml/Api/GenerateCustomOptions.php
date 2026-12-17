@@ -41,7 +41,7 @@ class GenerateCustomOptions extends Action implements HttpPostActionInterface
 
         if (!$prodId || $title === '' || empty($entries)) {
             $result->setHttpResponseCode(400);
-            $result->setContents(json_encode(['success' => false, 'error' => 'Missing required parameters.']));
+            $result->setContents(json_encode(['success' => false, 'error' => (string) __('Missing required parameters.')]));
             return $result;
         }
 

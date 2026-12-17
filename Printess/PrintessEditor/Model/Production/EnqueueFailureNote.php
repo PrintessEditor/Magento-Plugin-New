@@ -24,25 +24,25 @@ final class EnqueueFailureNote
 
         $lines = [];
         foreach ($failures as $failure) {
-            $label = trim($failure['name']) !== '' ? trim($failure['name']) : 'Item';
+            $label = trim($failure['name']) !== '' ? trim($failure['name']) : (string) __('Item');
             $sku   = trim($failure['sku']);
             $lines[] = sprintf(
                 '- "%s"%s: %s',
                 $label,
-                $sku !== '' ? ' (SKU ' . $sku . ')' : '',
-                self::shorten(trim($failure['error']) !== '' ? trim($failure['error']) : 'unknown error')
+                $sku !== '' ? ' (' . (string) __('SKU %1', $sku) . ')' : '',
+                self::shorten(trim($failure['error']) !== '' ? trim($failure['error']) : (string) __('unknown error'))
             );
         }
 
         $head = count($failures) === 1
-            ? 'Printess: production could not be queued for 1 item. No print or dropship job was created for it, so it will not be produced.'
-            : sprintf(
-                'Printess: production could not be queued for %d items. No print or dropship jobs were created for them, so they will not be produced.',
+            ? (string) __('Printess: production could not be queued for 1 item. No print or dropship job was created for it, so it will not be produced.')
+            : (string) __(
+                'Printess: production could not be queued for %1 items. No print or dropship jobs were created for them, so they will not be produced.',
                 count($failures)
             );
 
         return $head . "\n" . implode("\n", $lines)
-            . "\nDetails are in var/log/system.log. Fix the cause and arrange production for these items manually.";
+            . "\n" . (string) __('Details are in var/log/system.log. Fix the cause and arrange production for these items manually.');
     }
 
     private static function shorten(string $error): string

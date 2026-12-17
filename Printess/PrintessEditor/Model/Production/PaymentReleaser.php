@@ -170,7 +170,7 @@ class PaymentReleaser
             }
             $job->setData('status', PdfJob::STATUS_FAILED);
             $job->setData('error_code', 'order_canceled');
-            $job->setData('error_message', 'Order was ' . (string)$order->getState() . ' before payment.');
+            $job->setData('error_message', (string) __('Order was %1 before payment.', (string)$order->getState()));
             $job->appendHistory([
                 'event'       => 'order_canceled',
                 'status'      => PdfJob::STATUS_FAILED,

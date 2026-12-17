@@ -210,8 +210,8 @@ class RetryService
             'printess_job_id'            => $result['jobId'],
         ]);
 
-        $this->stageUpdater->update($orderId, sprintf(
-            'Printess: item %s retried by admin (%s). Previous Printess order %s, new Printess order %s.',
+        $this->stageUpdater->update($orderId, (string) __(
+            'Printess: item %1 retried by admin (%2). Previous Printess order %3, new Printess order %4.',
             $this->itemLabel($job),
             $this->modeLabel($mode),
             $previousOrderId,
@@ -269,8 +269,8 @@ class RetryService
             'previous_printess_order_id' => $entry['previous_printess_order_id'],
         ]);
 
-        $this->stageUpdater->update((int) $job->getData('order_id'), sprintf(
-            'Printess: item %s queued again from its saved design (%s): the Printess order %s is older than %d days, '
+        $this->stageUpdater->update((int) $job->getData('order_id'), (string) __(
+            'Printess: item %1 queued again from its saved design (%2): the Printess order %3 is older than %4 days, '
             . 'so it is sent as a new Printess order by the next cron run.',
             $this->itemLabel($job),
             $this->modeLabel($mode),
@@ -330,8 +330,8 @@ class RetryService
             'job_id' => $job->getId(), 'order_id' => $job->getData('order_id'),
         ]);
 
-        $this->stageUpdater->update((int) $job->getData('order_id'), sprintf(
-            'Printess: item %s queued for resubmission by admin.',
+        $this->stageUpdater->update((int) $job->getData('order_id'), (string) __(
+            'Printess: item %1 queued for resubmission by admin.',
             $this->itemLabel($job)
         ));
     }
@@ -615,9 +615,9 @@ class RetryService
     private function modeLabel(string $mode): string
     {
         return match ($mode) {
-            self::MODE_CLEAR_DROPSHIP => 're-render without dropshipping',
-            self::MODE_RELOAD_PAYMENT => 'with payment reload',
-            default                   => 'production retry',
+            self::MODE_CLEAR_DROPSHIP => (string) __('re-render without dropshipping'),
+            self::MODE_RELOAD_PAYMENT => (string) __('with payment reload'),
+            default                   => (string) __('production retry'),
         };
     }
 

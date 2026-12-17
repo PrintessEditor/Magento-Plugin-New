@@ -121,6 +121,7 @@ No database changes; run `setup:di:compile` (production mode only) and `cache:fl
 | API & Token | Shop Token | Your Printess shop token |
 | Editor | Default Theme | Editor UI theme name |
 | Editor | Editor Version | Which build of the Printess editor to load (e.g. "nightly" for the current staging build). The "/v/" prefix is added automatically if omitted. Blank = current release version. Store-level. |
+| Editor | Editor Language | Language of the Printess editor UI. Blank = the store view's locale language (e.g. `de` for de_DE). `auto` = the customer's browser language. Any other value is passed to Printess as the translation key. Store-view level. See [Translations](#translations). |
 | Editor | Print Settings | Default print settings name |
 | API Settings | Service Token | Server-side token for production and dropshipping. Must be owner-level for dropshipping. |
 | API Settings | API URL | Printess API address. Leave blank (`https://api.printess.com`) unless Printess support says otherwise. |
@@ -129,6 +130,55 @@ No database changes; run `setup:di:compile` (production mode only) and `cache:fl
 | Projects | Removal Reminder Template | Email template for removal warning |
 | Projects | Retention Days | Days before a project expires |
 | Projects | Cron Schedule | Cron expression for reminder/cleanup jobs |
+
+---
+
+## Translations
+
+The module is translated the standard Magento way. Nothing about it is Printess-specific, so everything you know from other modules applies.
+
+**Where the texts come from**
+
+| Text | Mechanism |
+|---|---|
+| PHP, `.phtml` templates, controller messages, order comments | `__()` |
+| Storefront and admin JavaScript | `$t()` from `mage/translate` (collected into `js-translation.json` by static content deploy) |
+| Admin Knockout templates (template picker, form fields editor) | `translate="'…'"`, `i18n:` and `$t()` bindings |
+| Admin configuration, ACL, layout | `translate="label comment"` / `translate="title"` / `translate="true"` attributes |
+| Emails (subject and body) | `{{trans "…"}}` |
+| Product attribute labels and notes | Translated by Magento's admin product form (`__()` on the stored label) |
+| Order status labels | Stored per store view under **Stores → Settings → Order Status** (Magento's own mechanism; edit them there) |
+
+The dictionaries live in `i18n/`: `en_US.csv` (every phrase) and `de_DE.csv` (German). Magento picks the file that matches the locale of the store view (**Stores → Configuration → General → Locale Options**) and of the admin user (**Account Setting → Interface Locale**). After changing a CSV, run `bin/magento cache:clean translate full_page` and, in production mode, `setup:static-content:deploy` for that locale so the JavaScript dictionary is rebuilt.
+
+**Overriding or adding a language**
+
+- Change single phrases for one shop in a theme (`app/design/frontend/<Vendor>/<theme>/i18n/de_DE.csv`), with a language pack, or with inline translation. Those take precedence over the module's CSV, so do not edit the module's files for shop-specific wording.
+- A new language: copy `en_US.csv` to `<locale>.csv` (e.g. `fr_FR.csv`) and translate the second column. Keep placeholders such as `%1` or `%customer_name` unchanged.
+
+**The editor itself**
+
+The Printess editor gets its UI texts from Printess, not from Magento. The module passes the store view's language to the editor as `translationKey` (Panel UI and Slim UI), so a German store view opens a German editor. Change this with **Editor Language** (see [Configuration](#configuration)). Texts of the editor and the templates are maintained in the Printess account under Translations.
+
+**Texts written in the background**
+
+Order comments and job messages written by cron or by Printess callbacks have no store locale, so they are written in English, like Magento's own cron messages. Shipment comments the customer sees ("Shipped by the dropshipper. Track your parcel: …") are written in the store view's language (store emulation). Log messages are always English.
+
+**Updating the dictionary (developers)**
+
+After adding or changing texts, regenerate `en_US.csv` and list what the other locales are missing:
+
+```bash
+php tools/i18n-update.php /path/to/magento
+```
+
+The script runs `bin/magento i18n:collect-phrases` on the module and adds the phrases the collector cannot see (attribute labels and notes, order statuses, production status labels, email template names). It rewrites `en_US.csv` and prints, for every other CSV, the missing phrases (`+`, translate and add them) and the stale ones (`-`, delete them).
+
+Rules that keep texts translatable:
+
+- Put the whole sentence into one phrase with placeholders: `__('Item %1 failed: %2', $sku, $error)`, never `'Item ' . $sku . ' failed'`. In JavaScript: `$t('Item %1 failed').replace('%1', sku)`.
+- Pass literals only: `$t(someVariable)` and `__($variable)` are not collected. If a label must live in a constant, translate it where it is shown and add the constant to `tools/i18n-update.php`.
+- In pure classes (no Magento dependencies) use `(string) __('…')`. The unit test bootstrap defines a `__()` that renders placeholders like Magento does without a translation.
 
 ---
 

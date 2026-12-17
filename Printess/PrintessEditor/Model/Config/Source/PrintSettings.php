@@ -49,7 +49,7 @@ class PrintSettings extends AbstractSource implements OptionSourceInterface
                 $options[] = ['value' => $name, 'label' => $name];
             }
         } catch (\Exception $e) {
-            $options[] = ['value' => '', 'label' => 'Error loading settings: ' . $e->getMessage()];
+            $options[] = ['value' => '', 'label' => __('Error loading settings: %1', $e->getMessage())];
         }
 
         return $options;

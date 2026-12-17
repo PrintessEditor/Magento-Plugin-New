@@ -59,11 +59,11 @@ class Update implements HttpPostActionInterface
         $result = $this->jsonFactory->create();
 
         if (!$this->formKeyValidator->validate($this->request)) {
-            return $result->setData(['success' => false, 'message' => 'Invalid form key']);
+            return $result->setData(['success' => false, 'message' => __('Invalid form key')]);
         }
 
         if (!$this->customerSession->isLoggedIn()) {
-            return $result->setHttpResponseCode(401)->setData(['success' => false, 'message' => 'Authentication required']);
+            return $result->setHttpResponseCode(401)->setData(['success' => false, 'message' => __('Authentication required')]);
         }
 
         $itemId       = (int)$this->request->getParam('itemId');
@@ -73,11 +73,11 @@ class Update implements HttpPostActionInterface
         );
 
         if (!str_starts_with($saveToken, 'st:') || strlen($saveToken) > 512) {
-            return $result->setData(['success' => false, 'message' => 'Invalid save token format']);
+            return $result->setData(['success' => false, 'message' => __('Invalid save token format')]);
         }
 
         if (!$itemId || !$saveToken) {
-            return $result->setData(['success' => false, 'message' => 'Missing required parameters']);
+            return $result->setData(['success' => false, 'message' => __('Missing required parameters')]);
         }
 
         try {
@@ -85,7 +85,7 @@ class Update implements HttpPostActionInterface
             $item  = $quote->getItemById($itemId);
 
             if (!$item) {
-                return $result->setData(['success' => false, 'message' => 'Cart item not found']);
+                return $result->setData(['success' => false, 'message' => __('Cart item not found')]);
             }
 
             // Update save token and thumbnail
@@ -130,7 +130,7 @@ class Update implements HttpPostActionInterface
                 if ($pagePricingConfigured) {
                     return $result->setData([
                         'success' => false,
-                        'message' => 'Could not retrieve book information. Please try again.',
+                        'message' => __('Could not retrieve book information. Please try again.'),
                     ]);
                 }
 

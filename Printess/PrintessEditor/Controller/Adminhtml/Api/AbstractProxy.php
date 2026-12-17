@@ -36,7 +36,7 @@ abstract class AbstractProxy extends Action
         $serviceToken = trim($this->config->getServiceToken());
         if ($serviceToken === '') {
             $result->setHttpResponseCode(503);
-            $result->setContents(json_encode(['error' => 'Printess service token not configured.']));
+            $result->setContents(json_encode(['error' => (string) __('Printess service token not configured.')]));
             return $result;
         }
 
@@ -58,7 +58,7 @@ abstract class AbstractProxy extends Action
 
         if ($response === false) {
             $result->setHttpResponseCode(502);
-            $result->setContents(json_encode(['error' => 'Printess API unreachable: ' . $curlError]));
+            $result->setContents(json_encode(['error' => (string) __('Printess API unreachable: %1', $curlError)]));
             return $result;
         }
 
@@ -68,8 +68,8 @@ abstract class AbstractProxy extends Action
         if (json_last_error() !== JSON_ERROR_NONE) {
             $result->setHttpResponseCode(502);
             $result->setContents(json_encode([
-                'error' => sprintf(
-                    'Printess API returned a non-JSON response (HTTP %d). '
+                'error' => (string) __(
+                    'Printess API returned a non-JSON response (HTTP %1). '
                     . 'Check that the service token is correct in Printess Designer → API Token.',
                     $statusCode
                 ),

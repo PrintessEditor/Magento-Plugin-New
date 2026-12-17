@@ -79,6 +79,7 @@ class Open extends Action implements HttpPostActionInterface
                 'config' => [
                     'shopToken' => $this->printessConfig->getShopToken(),
                     'panelLoaderUrl' => $this->printessConfig->getPanelLoaderUrl(),
+                    'translationKey' => $this->printessConfig->getEditorTranslationKey(),
                     'templateName' => (string) $project->getData('save_token'),
                     'saveUrl' => $this->urlBuilder->getUrl('printess/project/save'),
                     'returnUrl' => $this->urlBuilder->getUrl('printess/project'),

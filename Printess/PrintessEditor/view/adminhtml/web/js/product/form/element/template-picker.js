@@ -3,8 +3,9 @@ define([
     'ko',
     'jquery',
     'uiRegistry',
-    'Magento_Ui/js/modal/confirm'
-], function (Abstract, ko, $, registry, confirm) {
+    'Magento_Ui/js/modal/confirm',
+    'mage/translate'
+], function (Abstract, ko, $, registry, confirm, $t) {
     'use strict';
 
     var PRINTESS_API_BASE = 'https://api.printess.com';
@@ -15,7 +16,7 @@ define([
      */
     function proxyPost(url, data) {
         if (!url) {
-            return Promise.resolve({ ok: false, status: 0, data: null, error: 'Endpoint URL not configured.' });
+            return Promise.resolve({ ok: false, status: 0, data: null, error: $t('Endpoint URL not configured.') });
         }
         // Admin POST requests require the session form key as a query param
         // (Content-Type: application/json bodies are not parsed by Magento's getParam()).
@@ -45,13 +46,13 @@ define([
                     return { ok: r.ok, status: status, data: parsed, error: null };
                 } catch (e) {
                     var hint = (text.indexOf('login') !== -1 || text.indexOf('Login') !== -1)
-                        ? 'Admin session may have expired — reload the page and try again.'
-                        : 'Unexpected non-JSON response (HTTP ' + status + ').';
+                        ? $t('Admin session may have expired — reload the page and try again.')
+                        : $t('Unexpected non-JSON response (HTTP %1).').replace('%1', status);
                     return { ok: false, status: status, data: null, error: hint };
                 }
             });
         }, function (networkErr) {
-            return { ok: false, status: 0, data: null, error: 'Network error: ' + networkErr.message };
+            return { ok: false, status: 0, data: null, error: $t('Network error: %1').replace('%1', networkErr.message) };
         });
     }
 
@@ -194,14 +195,20 @@ define([
             }
 
             var parts = [];
-            if (mergeCount)   { parts.push(mergeCount + ' merge template' + (mergeCount === 1 ? '' : 's')); }
-            if (pricingCount) { parts.push(pricingCount + ' page pricing rule' + (pricingCount === 1 ? '' : 's')); }
-            if (fieldsCount)  { parts.push(fieldsCount + ' predefined form field' + (fieldsCount === 1 ? '' : 's')); }
+            if (mergeCount) {
+                parts.push(mergeCount === 1 ? $t('1 merge template') : $t('%1 merge templates').replace('%1', mergeCount));
+            }
+            if (pricingCount) {
+                parts.push(pricingCount === 1 ? $t('1 page pricing rule') : $t('%1 page pricing rules').replace('%1', pricingCount));
+            }
+            if (fieldsCount) {
+                parts.push(fieldsCount === 1 ? $t('1 predefined form field') : $t('%1 predefined form fields').replace('%1', fieldsCount));
+            }
 
             confirm({
-                title: 'Remove Printess template?',
-                content: 'This will also remove ' + this._joinList(parts) + ' from this product. '
-                    + 'The change takes effect when you save the product.',
+                title: $t('Remove Printess template?'),
+                content: $t('This will also remove %1 from this product.').replace('%1', this._joinList(parts))
+                    + ' ' + $t('The change takes effect when you save the product.'),
                 actions: { confirm: doClear }
             });
         },
@@ -216,7 +223,7 @@ define([
 
         _joinList: function (parts) {
             if (parts.length < 2) { return parts.join(''); }
-            return parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+            return $t('%1 and %2').replace('%1', parts.slice(0, -1).join(', ')).replace('%2', parts[parts.length - 1]);
         },
 
         _dependent: function (index) {
@@ -299,7 +306,7 @@ define([
                         });
                     self.templates(list);
                 } else {
-                    self.templatesError('Unexpected response format.');
+                    self.templatesError($t('Unexpected response format.'));
                     console.warn('[Printess picker] templates unexpected data:', res.data);
                 }
                 self.loadingTemplates(false);
@@ -323,12 +330,12 @@ define([
                         .sort();
                     self.tags(list);
                     if (list.length === 0) {
-                        self.tagsError('No tags found in your Printess account.');
+                        self.tagsError($t('No tags found in your Printess account.'));
                     }
                     // Pre-load keywords as well
                     self._loadKeywords();
                 } else {
-                    self.tagsError('Unexpected response. Check that the Printess service token is configured.');
+                    self.tagsError($t('Unexpected response. Check that the Printess service token is configured.'));
                     console.warn('[Printess picker] tags unexpected data:', res.data);
                 }
                 self.loadingTags(false);
@@ -361,7 +368,7 @@ define([
                         return { id: s.id, name: s.title || '', thumbnailUrl: s.iurl || '' };
                     }));
                 } else {
-                    self.snippetsError('Unexpected response format.');
+                    self.snippetsError($t('Unexpected response format.'));
                 }
                 self.loadingSnippets(false);
             });

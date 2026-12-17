@@ -22,6 +22,7 @@ require(['Printess_PrintessEditor/js/printess-integration'], function (PrintessE
         PrintessEditor.openFromCart({
             shopToken:           <?= /* @noEscape */ json_encode($itemData['shopToken']) ?>,
             panelLoaderUrl:      <?= /* @noEscape */ json_encode($itemData['panelLoaderUrl']) ?>,
+            translationKey:      <?= /* @noEscape */ json_encode($itemData['translationKey']) ?>,
             saveToken:           <?= /* @noEscape */ json_encode($itemData['saveToken']) ?>,
             itemId:              <?= /* @noEscape */ (int)$itemData['itemId'] ?>,
             basePrice:           <?= /* @noEscape */ (float)$itemData['basePrice'] ?>,

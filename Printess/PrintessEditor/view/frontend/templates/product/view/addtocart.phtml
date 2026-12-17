@@ -22,6 +22,7 @@ $_mergeTemplates = json_encode(array_values(array_map(
 )));
 $_shopToken = $_config->getShopToken();
 $_panelLoaderUrl = $_config->getPanelLoaderUrl();
+$_translationKey = $_config->getEditorTranslationKey();
 $_slimLoaderUrl = $_config->getSlimLoaderUrl();
 $_isSlimUi  = $_template !== '' && $_shopToken !== '' && (bool)$_product->getData('printess_slim_ui');
 $_isPrintess = $_template !== '' && $_shopToken !== '' && !$_isSlimUi;
@@ -178,6 +179,7 @@ require(['Printess_PrintessEditor/js/printess-integration'], function (PrintessE
         shopToken:           <?= /* @noEscape */ json_encode($_shopToken) ?>,
         slimLoaderUrl:       <?= /* @noEscape */ json_encode($_slimLoaderUrl) ?>,
         panelLoaderUrl:      <?= /* @noEscape */ json_encode($_panelLoaderUrl) ?>,
+        translationKey:      <?= /* @noEscape */ json_encode($_translationKey) ?>,
         templateName:        <?= /* @noEscape */ json_encode($_template) ?>,
         formId:              'product_addtocart_form',
         variantOptions:      <?= /* @noEscape */ json_encode($_variantOptions) ?>,
@@ -241,6 +243,7 @@ require(['Printess_PrintessEditor/js/printess-integration'], function (PrintessE
             "projectsUrl": <?= /* @noEscape */ json_encode($block->getUrl('printess/project/index')) ?>,
             "shopToken": <?= /* @noEscape */ json_encode($_shopToken) ?>,
             "panelLoaderUrl": <?= /* @noEscape */ json_encode($_panelLoaderUrl) ?>,
+            "translationKey": <?= /* @noEscape */ json_encode($_translationKey) ?>,
             "templateName": <?= /* @noEscape */ json_encode($_template) ?>,
             "formId": "product_addtocart_form",
             "locale": <?= /* @noEscape */ json_encode($_locale) ?>,

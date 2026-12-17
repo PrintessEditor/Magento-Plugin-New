@@ -58,6 +58,7 @@ define([
             PrintessEditor.openFromProduct({
                 shopToken: config.shopToken,
                 panelLoaderUrl: config.panelLoaderUrl,
+                translationKey: config.translationKey,
                 templateName: config.templateName,
                 formId: config.formId,
                 addToCartUrl: config.addToCartUrl || '',

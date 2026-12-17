@@ -15,22 +15,22 @@
 </style>
 
 <!-- ko if: loadingFields() -->
-<div class="pff-status">Loading form fields from Printess&hellip;</div>
+<div class="pff-status" translate="'Loading form fields from Printess…'"></div>
 <!-- /ko -->
 <!-- ko if: !loadingFields() && fieldsError() -->
 <div class="pff-err" data-bind="text: fieldsError"></div>
 <!-- /ko -->
 <!-- ko if: !loadingFields() && baseTemplate() && !baseTemplateError() -->
-<div class="pff-status" data-bind="text: 'Includes form fields of base template \u201C' + baseTemplate() + '\u201D.'"></div>
+<div class="pff-status" data-bind="text: $t('Includes form fields of base template “%1”.').replace('%1', baseTemplate())"></div>
 <!-- /ko -->
 <!-- ko if: !loadingFields() && baseTemplateError() -->
-<div class="pff-err" data-bind="text: 'Base template' + (baseTemplate() ? ' \u201C' + baseTemplate() + '\u201D' : '') + ' could not be read; showing only the template\'s own form fields. ' + baseTemplateError()"></div>
+<div class="pff-err" data-bind="text: (baseTemplate() ? $t('Base template “%1” could not be read; showing only the template’s own form fields.').replace('%1', baseTemplate()) : $t('Base template could not be read; showing only the template’s own form fields.')) + ' ' + baseTemplateError()"></div>
 <!-- /ko -->
 
 <!-- ko if: rows().length -->
 <div class="pff-row">
-    <div class="pff-col-name"><span class="pff-col-label">Field Name</span></div>
-    <div class="pff-col-value"><span class="pff-col-label">Value</span></div>
+    <div class="pff-col-name"><span class="pff-col-label" translate="'Field Name'"></span></div>
+    <div class="pff-col-value"><span class="pff-col-label" translate="'Value'"></span></div>
     <div class="pff-col-del"></div>
 </div>
 <!-- /ko -->
@@ -49,8 +49,7 @@
             <!-- /ko -->
             <!-- ko ifnot: $parent.availableFields().length -->
             <input type="text" class="admin__control-text"
-                   placeholder="Form field name"
-                   data-bind="value: fieldName, valueUpdate: 'input'"/>
+                   data-bind="value: fieldName, valueUpdate: 'input', attr: {placeholder: $t('Form field name')}"/>
             <!-- /ko -->
         </div>
         <div class="pff-col-value">
@@ -60,19 +59,17 @@
                                options: entries(),
                                optionsValue: 'key',
                                optionsText: 'displayLabel',
-                               optionsCaption: '-- Select value --'">
+                               optionsCaption: $t('-- Select value --')">
             </select>
             <!-- /ko -->
             <!-- ko ifnot: entries().length -->
             <input type="text" class="admin__control-text"
-                   placeholder="Value"
-                   data-bind="value: fieldValue, valueUpdate: 'input'"/>
+                   data-bind="value: fieldValue, valueUpdate: 'input', attr: {placeholder: $t('Value')}"/>
             <!-- /ko -->
         </div>
         <div class="pff-col-del">
             <button type="button"
-                    title="Remove"
-                    data-bind="click: function() { $parent.removeRow($index()); }">
+                    data-bind="click: function() { $parent.removeRow($index()); }, attr: {title: $t('Remove')}">
                 &times;
             </button>
         </div>
@@ -83,7 +80,7 @@
                 class="action-secondary scalable"
                 data-bind="click: function() { $parent.generateCustomisableOptions($data); },
                            disable: generating()">
-            <span data-bind="text: generating() ? 'Generating…' : 'Generate Customisable Options'"></span>
+            <span data-bind="text: generating() ? $t('Generating…') : $t('Generate Customisable Options')"></span>
         </button>
     </div>
     <!-- /ko -->
@@ -100,16 +97,16 @@
     <button type="button"
             class="action-secondary scalable"
             data-bind="click: addRow">
-        <span>Add Form Field</span>
+        <span translate="'Add Form Field'"></span>
     </button>
     <!-- ko if: hasTemplate() -->
     <button type="button"
             class="action-secondary scalable"
             data-bind="click: checkConfig, disable: loadingFields()">
-        <span data-bind="text: loadingFields() ? 'Checking…' : 'Check Printess Config'"></span>
+        <span data-bind="text: loadingFields() ? $t('Checking…') : $t('Check Printess Config')"></span>
     </button>
     <!-- /ko -->
     <!-- ko if: fieldsLoadComplete() && !hasWarnings() && rows().length -->
-    <span style="color:#2e7d32;font-size:12px;font-weight:600">&#10003; All configured fields are aligned with the template</span>
+    <span style="color:#2e7d32;font-size:12px;font-weight:600">&#10003; <!-- ko i18n: 'All configured fields are aligned with the template' --><!-- /ko --></span>
     <!-- /ko -->
 </div>

@@ -195,6 +195,7 @@ class Reopen extends Action implements HttpPostActionInterface
         return [
             'shopToken'            => $this->printessConfig->getShopToken(),
             'panelLoaderUrl'       => $this->printessConfig->getPanelLoaderUrl(),
+            'translationKey'       => $this->printessConfig->getEditorTranslationKey(),
             'templateName'         => $templateName,
             // printess-integration.js: a saved design restores its own fields; a new design uses the preset below.
             'restoreSavedDesign'   => !$newDesign,

@@ -51,15 +51,11 @@
     <!-- ko if: value() -->
     <button type="button"
             class="ptp-clear"
-            title="Clear selection"
-            aria-label="Clear selection"
-            data-bind="click: clearSelection, attr: { disabled: disabled }">&times;</button>
+            data-bind="click: clearSelection, attr: { disabled: disabled, title: $t('Clear selection'), 'aria-label': $t('Clear selection') }">&times;</button>
     <!-- /ko -->
     <button type="button"
             class="action-default scalable"
-            data-bind="click: openPicker">
-        Browse&hellip;
-    </button>
+            data-bind="click: openPicker" translate="'Browse…'"></button>
 </div>
 
 <!-- ko if: pickerOpen() -->
@@ -68,21 +64,17 @@
 
         <!-- Title bar -->
         <div class="ptp-titlebar">
-            <h3>Select Template</h3>
-            <button type="button" class="ptp-close" data-bind="click: closePicker">&times;</button>
+            <h3 translate="'Select Template'"></h3>
+            <button type="button" class="ptp-close" data-bind="click: closePicker, attr: { title: $t('Close'), 'aria-label': $t('Close') }">&times;</button>
         </div>
 
         <!-- Tabs (only shown when snippets tab is enabled) -->
         <!-- ko if: showSnippetsTab -->
         <div class="ptp-tabs">
             <button type="button" class="ptp-tab"
-                    data-bind="click: function(){ switchTab('templates') }, css: { active: activeTab() === 'templates' }">
-                Templates
-            </button>
+                    data-bind="click: function(){ switchTab('templates') }, css: { active: activeTab() === 'templates' }" translate="'Templates'"></button>
             <button type="button" class="ptp-tab"
-                    data-bind="click: function(){ switchTab('snippets') }, css: { active: activeTab() === 'snippets' }">
-                Layout Snippets
-            </button>
+                    data-bind="click: function(){ switchTab('snippets') }, css: { active: activeTab() === 'snippets' }" translate="'Layout Snippets'"></button>
         </div>
         <!-- /ko -->
 
@@ -92,9 +84,7 @@
             <!-- Directory sidebar -->
             <div class="ptp-sidebar">
                 <div class="ptp-dir-all"
-                     data-bind="click: function(){ selectDirectory(null) }, css: { active: selectedDirId() === null }">
-                    All templates
-                </div>
+                     data-bind="click: function(){ selectDirectory(null) }, css: { active: selectedDirId() === null }" translate="'All templates'"></div>
                 <!-- ko foreach: directories() -->
                 <div class="ptp-dir-item"
                      data-bind="click: function(){ $parent.selectDirectory($data.id) },
@@ -110,12 +100,11 @@
             <div class="ptp-main">
                 <div class="ptp-search">
                     <input type="text"
-                           placeholder="Filter by name&hellip;"
-                           data-bind="textInput: templateFilter"/>
+                           data-bind="textInput: templateFilter, attr: { placeholder: $t('Filter by name…') }"/>
                 </div>
                 <div class="ptp-grid">
                     <!-- ko if: loadingTemplates() -->
-                    <div class="ptp-loading">Loading&hellip;</div>
+                    <div class="ptp-loading" translate="'Loading…'"></div>
                     <!-- /ko -->
                     <!-- ko ifnot: loadingTemplates() -->
                     <!-- ko foreach: filteredTemplates() -->
@@ -127,13 +116,13 @@
                              data-bind="attr: { src: $data.thumbnailUrl, alt: $data.name }"/>
                         <!-- /ko -->
                         <!-- ko ifnot: $data.thumbnailUrl -->
-                        <div class="ptp-tile-noimg">No preview</div>
+                        <div class="ptp-tile-noimg" translate="'No preview'"></div>
                         <!-- /ko -->
                         <div class="ptp-tile-name" data-bind="text: $data.name, attr: { title: $data.name }"></div>
                     </div>
                     <!-- /ko -->
                     <!-- ko if: filteredTemplates().length === 0 -->
-                    <div class="ptp-loading">No templates found.</div>
+                    <div class="ptp-loading" translate="'No templates found.'"></div>
                     <!-- /ko -->
                     <!-- /ko -->
                 </div>
@@ -149,13 +138,13 @@
                 <!-- Filter panel -->
                 <div class="ptp-filter-panel">
                     <!-- ko if: loadingTags() -->
-                    <div class="ptp-loading">Loading tags&hellip;</div>
+                    <div class="ptp-loading" translate="'Loading tags…'"></div>
                     <!-- /ko -->
                     <!-- ko if: !loadingTags() && tagsError() -->
                     <div style="color:#c00;font-size:12px;padding:8px 0" data-bind="text: tagsError"></div>
                     <!-- /ko -->
                     <!-- ko if: !loadingTags() && !tagsError() -->
-                    <h4>Tags</h4>
+                    <h4 translate="'Tags'"></h4>
                     <!-- ko foreach: tags() -->
                     <span class="ptp-chip"
                           data-bind="text: $data,
@@ -164,7 +153,7 @@
                     </span>
                     <!-- /ko -->
                     <!-- ko if: selectedTags().length > 0 -->
-                    <h4 style="margin-top:14px">Keywords</h4>
+                    <h4 style="margin-top:14px" translate="'Keywords'"></h4>
                     <!-- ko foreach: keywords() -->
                     <span class="ptp-chip"
                           data-bind="text: $data,
@@ -173,7 +162,7 @@
                     </span>
                     <!-- /ko -->
                     <!-- ko if: keywords().length === 0 -->
-                    <div style="font-size:12px;color:#aaa;margin-top:6px">No keywords available.</div>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px" translate="'No keywords available.'"></div>
                     <!-- /ko -->
                     <!-- /ko -->
                     <!-- /ko -->
@@ -183,13 +172,13 @@
                 <div class="ptp-main">
                     <div class="ptp-grid">
                         <!-- ko if: loadingSnippets() -->
-                        <div class="ptp-loading">Loading snippets&hellip;</div>
+                        <div class="ptp-loading" translate="'Loading snippets…'"></div>
                         <!-- /ko -->
                         <!-- ko if: !loadingSnippets() && snippetsError() -->
                         <div class="ptp-loading" style="color:#c00" data-bind="text: snippetsError"></div>
                         <!-- /ko -->
                         <!-- ko if: !loadingSnippets() && !snippetsError() && selectedTags().length === 0 -->
-                        <div class="ptp-loading">Select at least one tag to load snippets.</div>
+                        <div class="ptp-loading" translate="'Select at least one tag to load snippets.'"></div>
                         <!-- /ko -->
                         <!-- ko if: !loadingSnippets() && !snippetsError() -->
                         <!-- ko foreach: snippets() -->
@@ -201,13 +190,13 @@
                                  data-bind="attr: { src: $data.thumbnailUrl, alt: $data.name }"/>
                             <!-- /ko -->
                             <!-- ko ifnot: $data.thumbnailUrl -->
-                            <div class="ptp-tile-noimg">No preview</div>
+                            <div class="ptp-tile-noimg" translate="'No preview'"></div>
                             <!-- /ko -->
                             <div class="ptp-tile-name" data-bind="text: $data.name, attr: { title: $data.name }"></div>
                         </div>
                         <!-- /ko -->
                         <!-- ko if: selectedTags().length > 0 && snippets().length === 0 -->
-                        <div class="ptp-loading">No snippets found for the selected tags/keywords.</div>
+                        <div class="ptp-loading" translate="'No snippets found for the selected tags/keywords.'"></div>
                         <!-- /ko -->
                         <!-- /ko -->
                     </div>
@@ -221,14 +210,10 @@
         <div class="ptp-footer">
             <button type="button"
                     class="action-secondary scalable"
-                    data-bind="click: closePicker">
-                Cancel
-            </button>
+                    data-bind="click: closePicker" translate="'Cancel'"></button>
             <button type="button"
                     class="action-primary scalable"
-                    data-bind="click: confirmSelection, disable: !canConfirm()">
-                Confirm selection
-            </button>
+                    data-bind="click: confirmSelection, disable: !canConfirm()" translate="'Confirm selection'"></button>
         </div>
 
     </div>

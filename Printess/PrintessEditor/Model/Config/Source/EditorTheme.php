@@ -55,7 +55,7 @@ class EditorTheme extends AbstractSource implements OptionSourceInterface
                 $options[] = ['value' => $name, 'label' => $name];
             }
         } catch (\Exception $e) {
-            $options[] = ['value' => '', 'label' => 'Error: ' . $e->getMessage()];
+            $options[] = ['value' => '', 'label' => __('Error: %1', $e->getMessage())];
         }
 
         return $options;

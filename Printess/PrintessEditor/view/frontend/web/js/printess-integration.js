@@ -2,7 +2,7 @@
  * Printess Editor integration for Magento.
  * Supports both Panel UI (fullscreen) and Slim UI (inline).
  */
-define(['jquery', 'mage/url'], function ($, mageUrl) {
+define(['jquery', 'mage/url', 'mage/translate'], function ($, mageUrl, $t) {
     'use strict';
 
     var DEFAULT_PANEL_LOADER_URL = 'https://editor.printess.com/printess-editor/loader.js';
@@ -49,10 +49,22 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
             ' style="stroke-dasharray:1,200;stroke-dashoffset:0;animation:printess-loader-dash 1.5s ease-in-out infinite;stroke-linecap:round;"/>' +
             '</svg>' +
             '</div>' +
-            (message ? '<span style="color:#fff;font-family:system-ui,sans-serif;font-size:15px;font-weight:500;">' + message + '</span>' : '') +
+            (message ? '<span style="color:#fff;font-family:system-ui,sans-serif;font-size:15px;font-weight:500;">' + $('<span>').text(message).html() + '</span>' : '') +
             '</div>';
         document.body.appendChild(overlay);
         _cartLoaderOverlay = overlay;
+    }
+
+    /**
+     * Language of the editor UI (Printess translationKey). The server sends the store view's setting; without it the
+     * page language is used, which Magento sets from the store locale (<html lang="de">). An empty string means
+     * "follow the browser language" and is not passed to Printess.
+     */
+    function resolveTranslationKey(opts) {
+        if (opts && typeof opts.translationKey === 'string') {
+            return opts.translationKey;
+        }
+        return (document.documentElement.getAttribute('lang') || '').toLowerCase().split(/[-_]/)[0];
     }
 
     function hideCartLoader() {
@@ -85,16 +97,16 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
             overlay.innerHTML =
                 '<div style="background:#fff;border-radius:8px;padding:32px;width:380px;max-width:90vw;' +
                 'box-shadow:0 8px 32px rgba(0,0,0,0.3);font-family:system-ui,sans-serif;">' +
-                '<h3 style="margin:0 0 8px;font-size:18px;font-weight:600;color:#1a1a1a;">Name your project</h3>' +
-                '<p style="margin:0 0 20px;font-size:14px;color:#555;">Give this design a name so you can find it easily later.</p>' +
-                '<input id="printess-project-name-input" type="text" maxlength="255" placeholder="e.g. My Wedding Album"' +
+                '<h3 style="margin:0 0 8px;font-size:18px;font-weight:600;color:#1a1a1a;">' + escapeHtml($t('Name your project')) + '</h3>' +
+                '<p style="margin:0 0 20px;font-size:14px;color:#555;">' + escapeHtml($t('Give this design a name so you can find it easily later.')) + '</p>' +
+                '<input id="printess-project-name-input" type="text" maxlength="255" placeholder="' + escapeHtml($t('e.g. My Wedding Album')) + '"' +
                 ' style="width:100%;box-sizing:border-box;padding:10px 12px;font-size:15px;border:1px solid #ccc;' +
                 'border-radius:5px;outline:none;margin-bottom:20px;" />' +
                 '<div style="display:flex;gap:12px;justify-content:flex-end;">' +
                 '<button id="printess-name-skip" style="padding:9px 20px;border:1px solid #ccc;background:#fff;' +
-                'border-radius:5px;font-size:14px;cursor:pointer;color:#555;">Skip</button>' +
+                'border-radius:5px;font-size:14px;cursor:pointer;color:#555;">' + escapeHtml($t('Skip')) + '</button>' +
                 '<button id="printess-name-save" style="padding:9px 20px;background:#1a73e8;color:#fff;border:none;' +
-                'border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">Save name</button>' +
+                'border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">' + escapeHtml($t('Save name')) + '</button>' +
                 '</div>' +
                 '</div>';
 
@@ -530,7 +542,7 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
 
         var cardsHtml = '';
         if (!projects.length) {
-            cardsHtml = '<p style="color:#888;text-align:center;padding:24px 0;margin:0;">No saved projects found for this product.</p>';
+            cardsHtml = '<p style="color:#888;text-align:center;padding:24px 0;margin:0;">' + escapeHtml($t('No saved projects found for this product.')) + '</p>';
         } else {
             cardsHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-height:420px;overflow-y:auto;padding:2px;">';
             for (var i = 0; i < projects.length; i++) {
@@ -542,7 +554,7 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
                     '</div>';
                 var dateStr = '';
                 if (p.updatedAt) {
-                    try { dateStr = new Date(p.updatedAt.replace(' ', 'T') + 'Z').toLocaleDateString(); } catch (e) { dateStr = ''; }
+                    try { dateStr = new Date(p.updatedAt.replace(' ', 'T') + 'Z').toLocaleDateString(document.documentElement.lang || undefined); } catch (e) { dateStr = ''; }
                 }
                 cardsHtml +=
                     '<div class="pe-project-card" data-idx="' + i + '" style="cursor:pointer;border:1px solid #e5e5e5;border-radius:6px;overflow:hidden;background:#fff;">' +
@@ -559,8 +571,8 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
             '<style>.pe-project-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.15);border-color:#bbb!important;}</style>' +
             '<div style="background:#fff;border-radius:10px;padding:24px;width:540px;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.3);font-family:system-ui,sans-serif;">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-shrink:0;">' +
-            '<h3 style="margin:0;font-size:18px;font-weight:600;color:#1a1a1a;">Load Project</h3>' +
-            '<button id="pe-load-close" style="background:none;border:none;cursor:pointer;font-size:22px;line-height:1;color:#888;padding:0 4px;">&times;</button>' +
+            '<h3 style="margin:0;font-size:18px;font-weight:600;color:#1a1a1a;">' + escapeHtml($t('Load Project')) + '</h3>' +
+            '<button id="pe-load-close" aria-label="' + escapeHtml($t('Close')) + '" style="background:none;border:none;cursor:pointer;font-size:22px;line-height:1;color:#888;padding:0 4px;">&times;</button>' +
             '</div>' +
             cardsHtml +
             '</div>';
@@ -950,6 +962,10 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
         if (formFields.length) {
             loadCfg.formFields = formFields;
         }
+        var translationKey = resolveTranslationKey(opts);
+        if (translationKey) {
+            loadCfg.translationKey = translationKey;
+        }
 
         var variantOptions = opts.variantOptions || [];
         var customOptions = opts.customOptions || [];
@@ -1234,6 +1250,7 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
             var panelCfg = {
                 shopToken: cfg.shopToken,
                 panelLoaderUrl: cfg.panelLoaderUrl,
+                translationKey: cfg.translationKey,
                 templateName: cfg.templateName,
                 restoreSavedDesign: cfg.restoreSavedDesign || false,
                 formFields: mergePredefinedFormFields(cfg.predefinedFormFields, buildAutoFormFields(variantOptions, customOptions)),
@@ -1271,7 +1288,7 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
                     if (panelCfg.projectId) {
                         setOrAddHidden(form, 'printessProjectId', String(panelCfg.projectId));
                     }
-                    showCartLoader('Adding to Cart...');
+                    showCartLoader($t('Adding to Cart...'));
                     // Reorder (f22): the old order's option/variant ids go in first; selections the editor
                     // resolves from its form fields still overwrite them in postFormToCart.
                     applyPresetSelections(form, cfg.presetSelections);
@@ -1316,6 +1333,8 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
                     published: true,
                     formFields: mergePredefinedFormFields(cfg.predefinedFormFields, buildAutoFormFields(variantOptions, customOptions))
                 };
+                var slimTranslationKey = resolveTranslationKey(cfg);
+                if (slimTranslationKey) slimCfg.translationKey = slimTranslationKey;
 
                 if (cfg.theme) slimCfg.theme = cfg.theme;
                 if (cfg.magicPhotobookTheme) {
@@ -1447,7 +1466,7 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
             var variantOptions = cfg.variantOptions || [];
             var customOptions = cfg.customOptions || [];
 
-            showCartLoader('Loading Full Editor...');
+            showCartLoader($t('Loading Full Editor...'));
 
             _slimApi.createSaveToken().then(function (data) {
                 hideCartLoader();
@@ -1455,6 +1474,7 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
                 openPanelEditor({
                     shopToken: cfg.shopToken || _currentShopToken,
                     panelLoaderUrl: cfg.panelLoaderUrl,
+                    translationKey: cfg.translationKey,
                     templateName: data.saveToken,
                     restoreSavedDesign: true,
                     variantOptions: variantOptions,
@@ -1479,14 +1499,14 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
                             console.error('Printess: add-to-cart form not found');
                             throw new Error('form not found');
                         }
-                        showCartLoader('Adding to Cart...');
+                        showCartLoader($t('Adding to Cart...'));
                         return postFormToCart(form, saveToken, thumbnailUrl, variantOptions, customOptions, apiRef);
                     }
                 });
             }).catch(function (err) {
                 hideCartLoader();
                 console.error('Printess: could not switch to full editor', err);
-                alert('Could not open the full editor. Please try again.');
+                alert($t('Could not open the full editor. Please try again.'));
             });
         },
 
@@ -1497,6 +1517,7 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
             openPanelEditor({
                 shopToken:           cfg.shopToken,
                 panelLoaderUrl:      cfg.panelLoaderUrl,
+                translationKey:      cfg.translationKey,
                 templateName:        cfg.saveToken,
                 restoreSavedDesign:  true,
                 basePrice:           cfg.basePrice || 0,
@@ -1512,7 +1533,7 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
                 productId:           cfg.productId || '',
                 projectId:           cfg.projectId || null,
                 onAddToBasket: async function (newSaveToken, newThumbnailUrl) {
-                    showCartLoader('Updating your project…');
+                    showCartLoader($t('Updating your project…'));
 
                     // Keep the customer's "My Projects" entry in sync with the cart item's
                     // latest save token (no-op for guests: the save endpoint returns 401).
@@ -1546,13 +1567,13 @@ define(['jquery', 'mage/url'], function ($, mageUrl) {
                                 } else {
                                     hideCartLoader();
                                     reject(new Error('update failed'));
-                                    alert('Could not update your customisation. Please try again.');
+                                    alert($t('Could not update your customisation. Please try again.'));
                                 }
                             },
                             error: function () {
                                 hideCartLoader();
                                 reject(new Error('network error'));
-                                alert('Could not update your customisation. Please try again.');
+                                alert($t('Could not update your customisation. Please try again.'));
                             }
                         });
                     });

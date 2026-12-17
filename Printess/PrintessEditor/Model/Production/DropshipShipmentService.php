@@ -17,6 +17,7 @@ use Magento\Sales\Model\Order\Email\Sender\ShipmentCommentSender;
 use Magento\Sales\Model\Order\Item as OrderItem;
 use Magento\Sales\Model\Order\Shipment;
 use Magento\Sales\Model\Order\Shipment\TrackFactory;
+use Magento\Store\Model\App\Emulation;
 use Printess\PrintessEditor\Helper\Config;
 use Printess\PrintessEditor\Model\PdfJob;
 use Printess\PrintessEditor\Model\PdfJobRepository;
@@ -86,7 +87,8 @@ class DropshipShipmentService
         private readonly LoggerInterface $logger,
         private readonly LockManagerInterface $lockManager,
         private readonly ShipmentCommentSender $shipmentCommentSender,
-        private readonly DropshipCallbackParser $trackingParser
+        private readonly DropshipCallbackParser $trackingParser,
+        private readonly Emulation $appEmulation
     ) {
     }
 
@@ -226,7 +228,7 @@ class DropshipShipmentService
             ];
 
             if (!in_array($status, self::SHIPPABLE_STATUSES, true)) {
-                $plan['warning'] = sprintf('job status is %s', $status !== '' ? $status : 'empty');
+                $plan['warning'] = (string) __('job status is %1', $status !== '' ? $status : 'empty');
                 $this->logger->warning(sprintf(
                     'Printess dropship: shipment reported for job %d (order %d, item %d) in status "%s"%s.',
                     $jobId,
@@ -238,11 +240,11 @@ class DropshipShipmentService
             }
 
             if ($plan['pre_send']) {
-                $plan['note'] = sprintf('the item is "%s" in Magento, so no shipment was created; please check', $status);
+                $plan['note'] = (string) __('the item is "%1" in Magento, so no shipment was created; please check', $status);
             } elseif ($order === null) {
-                $plan['failure'] = sprintf('order %d not loadable', $orderId);
+                $plan['failure'] = (string) __('order %1 not loadable', $orderId);
             } elseif ($orderItem === null) {
-                $plan['failure'] = sprintf('order item %d not found', $orderItemId);
+                $plan['failure'] = (string) __('order item %1 not found', $orderItemId);
             } else {
                 $qty = $this->qtyToShip($orderItem);
                 $shipmentId = (int) $job->getData('magento_shipment_id');
@@ -251,13 +253,13 @@ class DropshipShipmentService
                         $plan['mode'] = self::MODE_SHIP;
                         $plan['qty']  = $qty;
                     } else {
-                        $plan['note'] = sprintf('order is %s, so no shipment was created', $orderState);
+                        $plan['note'] = (string) __('order is %1, so no shipment was created', $orderState);
                     }
                 } elseif ($shipmentId > 0) {
                     if (in_array($orderState, self::TRACK_STATES, true)) {
                         $plan['mode'] = self::MODE_TRACK;
                     } else {
-                        $plan['note'] = sprintf('order is %s, so shipment #%d was not changed', $orderState, $shipmentId);
+                        $plan['note'] = (string) __('order is %1, so shipment #%2 was not changed', $orderState, $shipmentId);
                     }
                 }
                 // qty 0 without our shipment: shipped in Magento by someone else — only the tracking is recorded.
@@ -276,7 +278,8 @@ class DropshipShipmentService
                 $shipmentId = $this->createShipment(
                     $orderId,
                     $toShip,
-                    $this->config->isSendShipmentEmail($storeId)
+                    $this->config->isSendShipmentEmail($storeId),
+                    $storeId
                 );
                 foreach (array_keys($toShip) as $jobId) {
                     $plans[$jobId]['shipment_id'] = $shipmentId;
@@ -413,8 +416,8 @@ class DropshipShipmentService
         $label = $trackingIds !== [] ? implode(', ', $trackingIds) : 'n/a';
         $urls  = array_values(array_unique(array_filter(array_column($new, 'url'), static fn ($v) => $v !== '')));
         $comment = $plan['pre_send']
-            ? sprintf('Printess dropship: tracking %s received for %s', $label, $plan['sku'])
-            : sprintf('Printess dropship: %s shipped, tracking %s', $plan['sku'], $label);
+            ? (string) __('Printess dropship: tracking %1 received for %2', $label, $plan['sku'])
+            : (string) __('Printess dropship: %1 shipped, tracking %2', $plan['sku'], $label);
         if ($urls !== []) {
             $comment .= ' (' . implode(', ', $urls) . ')';
         }
@@ -423,8 +426,15 @@ class DropshipShipmentService
         }
         if ($failure !== null) {
             $comment .= $plan['mode'] === self::MODE_TRACK
-                ? sprintf('. The tracking number could not be added to shipment #%d automatically (%s); please add it manually.', $shipmentId, $failure)
-                : sprintf('. The Magento shipment could not be created automatically (%s); please create it manually.', $failure);
+                ? '. ' . (string) __(
+                    'The tracking number could not be added to shipment #%1 automatically (%2); please add it manually',
+                    $shipmentId,
+                    $failure
+                )
+                : '. ' . (string) __(
+                    'The Magento shipment could not be created automatically (%1); please create it manually',
+                    $failure
+                );
         }
         return $comment . '.';
     }
@@ -433,7 +443,7 @@ class DropshipShipmentService
      * @param array<int, array> $plans the jobs to ship (mode ship)
      * @return int new shipment entity id
      */
-    private function createShipment(int $orderId, array $plans, bool $notify): int
+    private function createShipment(int $orderId, array $plans, bool $notify, ?int $storeId = null): int
     {
         $shipItems = [];
         $tracks    = [];
@@ -460,10 +470,14 @@ class DropshipShipmentService
             }
         }
 
-        $commentText = 'Shipped by the dropshipper.';
-        if ($urls !== []) {
-            $commentText .= ' Track your parcel: ' . implode(', ', array_keys($urls));
-        }
+        // Customers see this comment (storefront and shipment email), so it is written in the store's language.
+        $commentText = $this->inStoreLocale($storeId, static function () use ($urls): string {
+            $text = (string) __('Shipped by the dropshipper.');
+            if ($urls !== []) {
+                $text .= ' ' . (string) __('Track your parcel: %1', implode(', ', array_keys($urls)));
+            }
+            return $text;
+        });
         $comment = $this->commentCreationFactory->create();
         $comment->setComment($commentText);
         $comment->setIsVisibleOnFront(1);
@@ -492,7 +506,7 @@ class DropshipShipmentService
         try {
             $shipment = $this->shipmentRepository->get($shipmentId);
             if (!$shipment instanceof Shipment || !$shipment->getId()) {
-                return ['error' => sprintf('shipment %d not found', $shipmentId), 'added' => []];
+                return ['error' => (string) __('shipment %1 not found', $shipmentId), 'added' => []];
             }
             $known = [];
             foreach ($shipment->getAllTracks() as $existing) {
@@ -521,10 +535,13 @@ class DropshipShipmentService
             }
 
             $notify = $this->config->isSendShipmentEmail($storeId);
-            $text = 'Shipped again by the dropshipper. New tracking number: ' . implode(', ', $added);
-            if ($urls !== []) {
-                $text .= '. Track your parcel: ' . implode(', ', array_keys($urls));
-            }
+            $text = $this->inStoreLocale($storeId, static function () use ($added, $urls): string {
+                $text = (string) __('Shipped again by the dropshipper. New tracking number: %1', implode(', ', $added));
+                if ($urls !== []) {
+                    $text .= '. ' . (string) __('Track your parcel: %1', implode(', ', array_keys($urls)));
+                }
+                return $text;
+            });
             $shipment->addComment($text, $notify, true);
             $this->shipmentRepository->save($shipment);
         } catch (\Throwable $e) {
@@ -547,6 +564,25 @@ class DropshipShipmentService
             }
         }
         return ['error' => null, 'added' => $added];
+    }
+
+    /**
+     * Runs $build with the store's locale and translations loaded (cron and callbacks run without them), so text
+     * the customer reads is in the store's language. Without a store id the current locale is kept.
+     *
+     * @param callable(): string $build
+     */
+    private function inStoreLocale(?int $storeId, callable $build): string
+    {
+        if ($storeId === null) {
+            return $build();
+        }
+        $this->appEmulation->startEnvironmentEmulation($storeId, \Magento\Framework\App\Area::AREA_FRONTEND, true);
+        try {
+            return $build();
+        } finally {
+            $this->appEmulation->stopEnvironmentEmulation();
+        }
     }
 
     private function qtyToShip(OrderItemInterface $item): float

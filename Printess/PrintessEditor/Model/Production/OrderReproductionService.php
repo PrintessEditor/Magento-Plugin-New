@@ -281,7 +281,7 @@ class OrderReproductionService
                     ? (string) __('Stock was not reduced for the copy (compensating reservations placed).')
                     : (string) __('Stock was not reduced for the copy.');
             } catch (\Throwable $e) {
-                $problems[] = $this->problem('give back the stock of the copy', $copyId, $e);
+                $problems[] = $this->problem((string) __('give back the stock of the copy'), $copyId, $e);
                 $stockNote = (string) __('Stock should not have been reduced, but giving it back failed; adjust it manually.');
             }
         }
@@ -314,7 +314,7 @@ class OrderReproductionService
             $copy->addCommentToStatusHistory($message, false, true)->setIsCustomerNotified(false);
             $this->orderRepository->save($copy);
         } catch (\Throwable $e) {
-            $problems[] = $this->problem('link the copy', $copyId, $e);
+            $problems[] = $this->problem((string) __('link the copy'), $copyId, $e);
         }
 
         // 3. The original lists its copies (also on the in-memory original, so later saves keep the entry).
@@ -332,14 +332,14 @@ class OrderReproductionService
             $history->setIsCustomerNotified(false);
             $this->historyRepository->save($history);
         } catch (\Throwable $e) {
-            $problems[] = $this->problem('link the original order', $copyId, $e);
+            $problems[] = $this->problem((string) __('link the original order'), $copyId, $e);
         }
 
         // 4. Paid: offline invoice (unless the payment already invoiced it).
         try {
             $this->invoice($copy);
         } catch (\Throwable $e) {
-            $problems[] = $this->problem('invoice the copy', $copyId, $e);
+            $problems[] = $this->problem((string) __('invoice the copy'), $copyId, $e);
         }
 
         // 5. Admin note.

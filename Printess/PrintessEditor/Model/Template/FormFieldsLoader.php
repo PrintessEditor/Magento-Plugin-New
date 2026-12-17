@@ -50,7 +50,7 @@ class FormFieldsLoader
         $details = $this->request($serviceToken, '/template/details', ['templateName' => $templateName]);
         $stored = '';
         if ($details['error'] !== null || $details['status'] >= 300) {
-            $data->baseTemplateError = $this->failure('the template details', $details);
+            $data->baseTemplateError = (string) __('Could not read the template details from Printess: %1', $this->failureDetail($details));
         } else {
             $template = ($details['data'] instanceof \stdClass && ($details['data']->template ?? null) instanceof \stdClass)
                 ? $details['data']->template
@@ -69,7 +69,10 @@ class FormFieldsLoader
                 'usePublishedVersion' => !str_contains($stored, '~draft'),
             ]);
             if ($base['error'] !== null || $base['status'] >= 300 || !$base['data'] instanceof \stdClass) {
-                $data->baseTemplateError = $this->failure("the base template's form fields", $base);
+                $data->baseTemplateError = (string) __(
+                    "Could not read the base template's form fields from Printess: %1",
+                    $this->failureDetail($base)
+                );
             } else {
                 $own = is_array($data->formFields ?? null) ? $data->formFields : [];
                 $data->formFields = self::merge(
@@ -157,17 +160,16 @@ class FormFieldsLoader
     /**
      * @param array{status: int, data: mixed, raw: string, error: ?string} $response
      */
-    private function failure(string $subject, array $response): string
+    private function failureDetail(array $response): string
     {
         if ($response['error'] !== null) {
-            return 'Could not read ' . $subject . ' from Printess: ' . $response['error'];
+            return $response['error'];
         }
         $data = $response['data'];
-        $message = ($data instanceof \stdClass && is_string($data->m ?? null) && $data->m !== '')
+
+        return ($data instanceof \stdClass && is_string($data->m ?? null) && $data->m !== '')
             ? $data->m
             : 'HTTP ' . $response['status'];
-
-        return 'Could not read ' . $subject . ' from Printess: ' . $message;
     }
 
     /**
@@ -181,7 +183,7 @@ class FormFieldsLoader
     {
         $ch = curl_init(self::API_BASE . $path);
         if ($ch === false) {
-            return ['status' => 0, 'data' => null, 'raw' => '', 'error' => 'Printess API unreachable: curl_init failed'];
+            return ['status' => 0, 'data' => null, 'raw' => '', 'error' => (string) __('Printess API unreachable: %1', 'curl_init failed')];
         }
         curl_setopt_array($ch, [
             CURLOPT_POST           => true,
@@ -199,7 +201,7 @@ class FormFieldsLoader
         curl_close($ch);
 
         if ($response === false) {
-            return ['status' => 0, 'data' => null, 'raw' => '', 'error' => 'Printess API unreachable: ' . $curlError];
+            return ['status' => 0, 'data' => null, 'raw' => '', 'error' => (string) __('Printess API unreachable: %1', $curlError)];
         }
 
         $raw = (string) $response;
@@ -210,8 +212,8 @@ class FormFieldsLoader
                 'status' => $statusCode,
                 'data'   => null,
                 'raw'    => '',
-                'error'  => sprintf(
-                    'Printess API returned a non-JSON response (HTTP %d). '
+                'error'  => (string) __(
+                    'Printess API returned a non-JSON response (HTTP %1). '
                     . 'Check that the service token is correct in Printess Designer → API Token.',
                     $statusCode
                 ),

@@ -230,7 +230,9 @@ class Callback implements HttpPostActionInterface, CsrfAwareActionInterface
         if ($isFailure) {
             $message = $this->str($payload['errorMessage'] ?? null)
                 ?: $this->str($payload['message'] ?? null)
-                ?: sprintf('Dropship partner reported state %d (%s).', $state, self::PARTNER_FAILURE_STATES[$state]);
+                ?: ($state === 98
+                    ? (string) __('Dropship partner reported state %1 (cancelled).', $state)
+                    : (string) __('Dropship partner reported state %1 (error).', $state));
 
             $job->setData('status', PdfJob::STATUS_FAILED);
             $job->setData('error_code', 'partner_' . $state);
@@ -245,13 +247,19 @@ class Callback implements HttpPostActionInterface, CsrfAwareActionInterface
 
             $this->orderStageUpdater->update(
                 $orderId,
-                sprintf(
-                    'Printess dropship: item %d %s by dropshipper (state %d): %s',
-                    (int) $job->getData('order_item_id'),
-                    self::PARTNER_FAILURE_STATES[$state],
-                    $state,
-                    $message
-                )
+                $state === 98
+                    ? (string) __(
+                        'Printess dropship: item %1 cancelled by dropshipper (state %2): %3',
+                        (int) $job->getData('order_item_id'),
+                        $state,
+                        $message
+                    )
+                    : (string) __(
+                        'Printess dropship: item %1 reported as error by dropshipper (state %2): %3',
+                        (int) $job->getData('order_item_id'),
+                        $state,
+                        $message
+                    )
             );
             return;
         }

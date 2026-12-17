@@ -344,13 +344,19 @@ class DropshipOrderSync
 
                 $this->orderStageUpdater->update(
                     $orderId,
-                    sprintf(
-                        'Printess dropship: item %s %s by dropshipper (state %d): %s',
-                        $this->itemLabel($job, $orderId),
-                        $state === DropshipOrderStateMapper::STATE_CANCELLED ? 'cancelled' : 'error',
-                        $state,
-                        self::readableError((string) $message)
-                    )
+                    $state === DropshipOrderStateMapper::STATE_CANCELLED
+                        ? (string) __(
+                            'Printess dropship: item %1 cancelled by dropshipper (state %2): %3',
+                            $this->itemLabel($job, $orderId),
+                            $state,
+                            self::readableError((string) $message)
+                        )
+                        : (string) __(
+                            'Printess dropship: item %1 reported as error by dropshipper (state %2): %3',
+                            $this->itemLabel($job, $orderId),
+                            $state,
+                            self::readableError((string) $message)
+                        )
                 );
                 return true;
 

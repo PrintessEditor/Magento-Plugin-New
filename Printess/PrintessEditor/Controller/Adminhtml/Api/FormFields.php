@@ -37,7 +37,7 @@ class FormFields extends AbstractProxy implements HttpPostActionInterface
         $serviceToken = trim($this->config->getServiceToken());
         if ($serviceToken === '') {
             $result->setHttpResponseCode(503);
-            $result->setContents(json_encode(['error' => 'Printess service token not configured.']));
+            $result->setContents(json_encode(['error' => (string) __('Printess service token not configured.')]));
             return $result;
         }
 

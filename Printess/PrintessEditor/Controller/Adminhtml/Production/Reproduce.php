@@ -73,7 +73,7 @@ class Reproduce extends Action implements HttpPostActionInterface
 
             $message = trim((string) $this->getRequest()->getParam('copy_message'));
             if ($message === '') {
-                $message = OrderReproductionService::DEFAULT_MESSAGE;
+                $message = (string) __(OrderReproductionService::DEFAULT_MESSAGE);
             }
             if (mb_strlen($message) > self::MESSAGE_MAX_LENGTH) {
                 throw new LocalizedException(__(
